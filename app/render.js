@@ -1,12 +1,13 @@
 // ---------- Rendering: page shell ----------
 
 // Where a page's back button goes, or null for a page without one. A settings
-// page goes back to the Settings list; a prep category page (Water, Food…)
-// and the Expired / Expiring Soon pages go back to the Overview. The button
+// page goes back to the Settings list; a prep category page (Water, Food…),
+// the Savings page and the Expired / Expiring Soon pages go back to the
+// Overview. The button
 // is the same size as the page icon it replaces, so nothing changes size.
 function pageBack(page) {
   if (page.parent === 'settings') return { href: '#/settings', label: 'Back to Settings' };
-  if (page.group === 'preps' || page.status) return { href: '#/', label: 'Back to Overview' };
+  if (page.group === 'preps' || page.slug === 'savings' || page.status) return { href: '#/', label: 'Back to Overview' };
   return null;
 }
 

@@ -361,7 +361,7 @@ input:disabled, select:disabled { cursor: not-allowed; }
 .settings-list a > svg:last-child { width: 18px; height: 18px; color: var(--muted); }
 #view-settings > [data-settings] > :first-child { margin-top: 0; }
 
-/* The back button at the top left of a settings page, a prep category page,
+/* The back button at the top left of a settings page, a prep category page, Savings
    and the Expired / Expiring Soon pages (see pageBack in app/render.js) */
 .page-back {
   width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
