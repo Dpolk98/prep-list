@@ -4,6 +4,11 @@
 // which ends with its own "Get started" button.
 function askForTierIfNeeded() {
   if (state.tier || currentPage() === WELCOME_PAGE) return;
+  // The welcome pop-up stays open while it animates away; try again once it's gone.
+  if ($('welcome-dialog').classList.contains('is-closing')) {
+    $('welcome-dialog').addEventListener('close', askForTierIfNeeded, { once: true });
+    return;
+  }
   if ($('welcome-dialog').open || $('setup-dialog').open) return;
   openSetup();
 }
@@ -43,6 +48,7 @@ $('welcome-import').addEventListener('change', async (e) => {
   if (!file || !(await importBackup(file))) return;
   closeWelcome();
   askForTierIfNeeded(); // older backups may not have a tier
+  if (state.tier) offerInstallAfterSetup(); // setup was done on the old device
 });
 
 $('welcome-fresh').addEventListener('click', () => {

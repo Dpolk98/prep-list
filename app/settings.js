@@ -347,6 +347,7 @@ function goToSetupStep(step) {
 
 function finishSetup() {
   readSetupStep();
+  const firstTime = !setup.again;
   state.tier = setup.tier || TIERS[0].id;
   Object.assign(state, setup.household);
   state.people = state.adults + state.children;
@@ -357,6 +358,7 @@ function finishSetup() {
   saveState();
   $('setup-dialog').close();
   render();
+  if (firstTime) offerInstallAfterSetup();
 }
 
 $('setup-tier').addEventListener('click', (e) => {

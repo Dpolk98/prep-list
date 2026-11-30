@@ -1,21 +1,26 @@
 // ---------- Install prompt ----------
-// When Prep Tracker is open in a normal browser tab, the Overview shows a
-// card that says it can be installed, and how. It never shows in the
-// installed app (opened from the home screen, the dock or the app list).
+// Right after first-time setup is finished, a pop-up says Prep Tracker can
+// be installed, and how. It only appears when the app is open in a normal
+// browser tab, never in the installed app (opened from the home screen, the
+// dock or the app list), and only once per device.
 //
 // - Chrome, Edge, Samsung Internet and other Chromium browsers fire
-//   `beforeinstallprompt`; the card then has an Install button that opens
-//   the browser's own install pop-up. If that event never comes (already
-//   installed, or the browser decided not to offer it) the card stays hidden.
-// - iPhone and iPad have no such event, so the card lists the steps:
+//   `beforeinstallprompt`; the pop-up then has an Install button that opens
+//   the browser's own install pop-up. That event can come a little after the
+//   page loads, so if setup ends before it, the pop-up waits for it (on this
+//   or a later visit). If it never comes (already installed, or the browser
+//   decided not to offer it) the pop-up never shows.
+// - iPhone and iPad have no such event, so the pop-up lists the steps:
 //   Share, then Add to Home Screen.
 // - Safari on a Mac: File, then Add to Dock.
 // - Android browsers without the event (Firefox): the browser menu, Install.
-// - Anything else (Firefox on a computer can't install web apps): no card.
+// - Anything else (Firefox on a computer can't install web apps): nothing.
 //
-// "Not now" hides the card for good on this device. The same steps stay in
-// Settings → About the App, as long as the app is open in a browser.
+// The same steps stay in Settings → About the App, as long as the app is
+// open in a browser.
 
+// null (setup not finished here yet), 'pending' (waiting for a chance to
+// show), or 'done' (shown, or installed).
 const INSTALL_KEY = 'prep-tracker:install';
 
 // The waiting browser install pop-up (Chromium only), or null.
@@ -27,8 +32,12 @@ function runningInstalled() {
     .some((mode) => matchMedia(`(display-mode: ${mode})`).matches);
 }
 
-function installDismissed() {
-  try { return localStorage.getItem(INSTALL_KEY) === 'dismissed'; } catch { return false; }
+function installOffer() {
+  try { return localStorage.getItem(INSTALL_KEY); } catch { return 'done'; }
+}
+
+function setInstallOffer(value) {
+  try { localStorage.setItem(INSTALL_KEY, value); } catch { /* shows at most this visit */ }
 }
 
 function isAppleTouch() {
@@ -56,7 +65,7 @@ const INSTALL_ADD_ICON = '<svg class="install-glyph" viewBox="0 0 24 24" fill="n
 function installStepsHtml(kind) {
   if (kind === 'ios') {
     // Home-screen apps on iPhone keep their own storage, apart from Safari's.
-    const carry = hadSavedData
+    const carry = hadSavedData || state.items.length
       ? '<p class="hint">The home-screen app starts empty, because iPhone keeps its data apart from the browser’s. To bring your supplies over, export a backup first in <a href="#/settings/backup">Settings, Backup</a>, then import it in the app.</p>'
       : '';
     return `<ol class="install-steps">
@@ -82,16 +91,26 @@ function fillInstallBox(prefix, kind) {
   if (prefix === 'install-about') $(`${prefix}-btn`).parentElement.hidden = kind !== 'native';
 }
 
-// Called from renderOverview() and when the browser's state changes.
-// `animate`: the card is appearing or going without a page change.
-function renderInstallCard({ animate = false } = {}) {
-  const kind = installDismissed() ? null : installKind();
-  const card = $('install-card');
-  if (kind) fillInstallBox('install-card', kind);
-  if (Boolean(kind) === !card.hidden) return;
-  if (!animate) card.hidden = !kind;
-  else if (kind) showWithMotion(card);
-  else hideWithMotion(card);
+// Shows the pop-up if setup has been finished here, it hasn't shown yet,
+// this browser can install, and nothing else is on screen.
+function offerInstallIfDue() {
+  if (installOffer() !== 'pending' || lowPowerOn()) return;
+  const kind = installKind();
+  if (!kind || document.querySelector('dialog[open]')) return;
+  fillInstallBox('install-dialog', kind);
+  $('install-later').textContent = kind === 'native' ? 'Not now' : 'Close';
+  setInstallOffer('done');
+  $('install-dialog').showModal();
+}
+
+// Called once first-time setup is done (app/settings.js, app/welcome.js).
+// Waits for the setup pop-up to finish closing first.
+function offerInstallAfterSetup() {
+  if (installOffer()) return;
+  setInstallOffer('pending');
+  const open = document.querySelector('dialog[open]');
+  if (open) open.addEventListener('close', () => setTimeout(offerInstallIfDue, 0), { once: true });
+  else offerInstallIfDue();
 }
 
 function renderInstallAbout({ animate = false } = {}) {
@@ -105,16 +124,14 @@ function renderInstallAbout({ animate = false } = {}) {
 
 function refreshInstallPrompts() {
   if (lowPowerOn()) return;
-  const page = currentPage();
-  if (page === PAGES[0]) renderInstallCard({ animate: true });
-  else $('install-card').hidden = true;
-  renderInstallAbout({ animate: page.section === 'about' });
+  renderInstallAbout({ animate: currentPage().section === 'about' });
 }
 
 async function promptInstall() {
   const event = installEvent;
   if (!event) return;
   installEvent = null; // each event can open the pop-up only once
+  if ($('install-dialog').open) $('install-dialog').close();
   event.prompt();
   try { await event.userChoice; } catch { /* closed */ }
   // If they said no, Chromium usually fires the event again later.
@@ -122,19 +139,21 @@ async function promptInstall() {
 }
 
 window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault(); // our card replaces the browser's own mini bar
+  e.preventDefault(); // our pop-up replaces the browser's own mini bar
   installEvent = e;
   refreshInstallPrompts();
+  offerInstallIfDue();
 });
 window.addEventListener('appinstalled', () => {
   installEvent = null;
-  try { localStorage.setItem(INSTALL_KEY, 'dismissed'); } catch { /* not essential */ }
+  setInstallOffer('done');
   refreshInstallPrompts();
 });
 
-$('install-card-btn').addEventListener('click', promptInstall);
+$('install-dialog-btn').addEventListener('click', promptInstall);
 $('install-about-btn').addEventListener('click', promptInstall);
-$('install-later').addEventListener('click', () => {
-  try { localStorage.setItem(INSTALL_KEY, 'dismissed'); } catch { /* hides for this visit only */ }
-  hideWithMotion($('install-card'));
+$('install-later').addEventListener('click', () => $('install-dialog').close());
+// The link to the backup page leaves the pop-up behind.
+$('install-dialog-steps').addEventListener('click', (e) => {
+  if (e.target.closest('a')) $('install-dialog').close();
 });

@@ -60,17 +60,6 @@
         <a class="stat stat-link" href="#/water"><span class="num" id="stat-water">0</span><span class="label">Days of Water Stored</span></a>
       </section>
 
-      <section class="card install-card" id="install-card" aria-labelledby="install-card-title" hidden>
-        <h2 id="install-card-title">Install Prep Tracker</h2>
-        <p>Add it to your home screen to open it like any other app, full screen and even with no connection.</p>
-        <div id="install-card-steps"></div>
-        <div class="data-tools">
-          <button type="button" class="primary" id="install-card-btn" hidden>Install</button>
-          <button type="button" id="install-later">Not now</button>
-        </div>
-        <p class="hint">You can find this again in Settings, under About the App.</p>
-      </section>
-
       <section class="card battery-card" id="battery-card" aria-labelledby="battery-title" hidden>
         <h2 id="battery-title">Battery Running Low</h2>
         <p id="battery-text"></p>
@@ -785,6 +774,18 @@
     <p class="hint gobag-choose-later">You can find this again at the bottom of the Go-Bags page.</p>
     <div class="actions">
       <button type="button" class="primary" id="gobag-choose-done">Got it</button>
+    </div>
+  </dialog>
+
+  <!-- Shown once, right after first-time setup, in a browser tab only (see app/install.js) -->
+  <dialog id="install-dialog" class="install-dialog" aria-labelledby="install-title">
+    <h2 id="install-title">Install Prep Tracker</h2>
+    <p class="settings-text">Add it to your home screen to open it like any other app, full screen and even with no connection.</p>
+    <div id="install-dialog-steps"></div>
+    <p class="hint">You can find this again in Settings, under About the App.</p>
+    <div class="actions install-actions">
+      <button type="button" id="install-later">Not now</button>
+      <button type="button" class="primary" id="install-dialog-btn" hidden>Install</button>
     </div>
   </dialog>
 
