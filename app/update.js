@@ -5,13 +5,20 @@
 // resume it where it was left instead of loading it again, so it could keep
 // running an old version for a long time.
 //
-// When something changed, the new files are already saved on the device, and
-// a bar in the lower part of the screen offers "Update now", which reloads
-// the app. Nothing is
-// reloaded without asking, so nothing being typed is lost, and the saved data
-// in localStorage is never touched. "Later" hides the bar; the new version
-// then starts the next time the app is opened fresh, and Settings → About
-// keeps an "Update now" button until then.
+// When something changed, the new files are already saved on the device.
+//
+// Home-screen app: a bar in the lower part of the screen offers "Update now",
+// which reloads the app. Nothing is reloaded without asking, so nothing being
+// typed is lost, and the saved data in localStorage is never touched. "Later"
+// hides the bar; the new version then starts the next time the app is opened
+// fresh, and Settings → About keeps an "Update now" button until then.
+//
+// Browser tab: no bar. Opening or reloading the page already fetches every
+// file fresh from the site (see sw.js), so a visitor only sees an old version
+// in a tab left open while a new one came out, or one opened with no
+// connection. That tab reloads itself quietly the next time it goes to the
+// background, unless a pop-up is open or an item is half typed; the page shown
+// is kept (it's in the address). Settings → About still offers "Update now".
 //
 // Needs a service worker, so it does nothing when index.html is opened as a
 // file: that copy is the file itself and has no site to compare against.
@@ -21,6 +28,7 @@ const UPDATE_RECHECK_MS = 30 * 1000;
 let updateReady = false;
 let updateChecking = null;
 let updateLastCheck = 0;
+let quietReloadPending = false;
 
 function showUpdateStatus(text) {
   $('update-status').textContent = text;
@@ -49,7 +57,7 @@ function askServiceWorkerToCheck() {
 // fromUser: tapped "Check for updates", so it always runs and shows the result.
 async function checkForUpdate({ fromUser = false } = {}) {
   if (updateReady) {
-    if (fromUser && $('update-bar').hidden) showWithMotion($('update-bar'));
+    if (fromUser && runningInstalled() && $('update-bar').hidden) showWithMotion($('update-bar'));
     return;
   }
   if (updateChecking) return updateChecking;
@@ -61,7 +69,12 @@ async function checkForUpdate({ fromUser = false } = {}) {
   updateChecking = (async () => {
     const result = await askServiceWorkerToCheck();
     if (result && result.changed) {
-      showUpdateReady({ bar: true });
+      if (runningInstalled()) {
+        showUpdateReady({ bar: true });
+      } else {
+        showUpdateReady({ bar: false });
+        quietReloadPending = true;
+      }
     } else if (fromUser) {
       showUpdateStatus(!result || result.offline
         ? 'Couldn’t reach the site. Try again when you have a connection.'
@@ -137,6 +150,22 @@ $('update-dialog').addEventListener('cancel', (e) => {
 });
 $('update-done-close').addEventListener('click', () => $('update-dialog').close());
 
+// True when a quiet reload would throw something away: an open pop-up, a
+// focused text box, or an item form that differs from its blank state.
+function hasUnsavedWork() {
+  if (document.querySelector('dialog[open]')) return true;
+  const active = document.activeElement;
+  if (active && active.matches('input, textarea, select')) return true;
+  return [...$('item-form').elements].some((el) => {
+    if (el.type === 'checkbox' || el.type === 'radio') return el.checked !== el.defaultChecked;
+    if (el.tagName === 'SELECT') {
+      const blank = [...el.options].find((o) => o.defaultSelected) || el.options[0];
+      return el.selectedIndex !== (blank ? blank.index : -1);
+    }
+    return 'value' in el && 'defaultValue' in el && el.value !== el.defaultValue;
+  });
+}
+
 function startUpdateChecks() {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
   navigator.serviceWorker.ready.then(() => {
@@ -148,6 +177,8 @@ function startUpdateChecks() {
   // Brought back to the screen: a resumed home-screen app, or a tab.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') checkForUpdate();
+    // A browser tab with a new version waiting: swap it in while nobody's looking.
+    else if (quietReloadPending && !updateApplying && !hasUnsavedWork()) location.reload();
   });
   // Restored from the browser's back/forward cache.
   window.addEventListener('pageshow', (e) => { if (e.persisted) checkForUpdate(); });
