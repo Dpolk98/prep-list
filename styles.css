@@ -1755,3 +1755,16 @@ dialog.is-closing { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   body { --motion-ms: 0; --motion-ms-close: 0; }
 }
+
+/* "Install Prep Tracker" pop-up after first-time setup, and the same steps
+   in Settings → About (app/install.js). Only in a browser tab, never in the app. */
+.install-dialog { width: min(420px, calc(100vw - 32px)); }
+.install-dialog .settings-text { margin: 0 0 12px; }
+.install-actions { justify-content: flex-end; flex-wrap: wrap; }
+.install-steps { margin: 0 0 12px; padding-left: 1.4em; max-width: 62ch; font-size: .92rem; }
+.install-steps li { margin: 0 0 6px; }
+.install-glyph { width: 1.15em; height: 1.15em; vertical-align: -.2em; color: var(--accent); }
+.install-about { margin-top: 12px; }
+.install-about h3 { margin: 0 0 6px; font-size: 1rem; }
+#install-dialog-steps .hint, #install-about-steps .hint { margin: 0 0 12px; }
+.install-nowrap { white-space: nowrap; }

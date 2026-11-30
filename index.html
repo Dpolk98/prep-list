@@ -293,6 +293,14 @@
         <p class="settings-text">Prep Tracker was developed with the help of AI. It’s free to use, has no ads, and keeps your data on your device.</p>
         <p class="settings-text" id="offline-status" hidden>Saved on this device, so it opens without a connection.</p>
         <p class="settings-text"><a href="#/welcome">Read the welcome guide again</a></p>
+        <div class="install-about" id="install-about" hidden>
+          <h3>Install the App</h3>
+          <p class="settings-text">Add Prep Tracker to your home screen to open it like any other app, full screen and even with no connection.</p>
+          <div id="install-about-steps"></div>
+          <div class="data-tools">
+            <button type="button" class="primary" id="install-about-btn" hidden>Install</button>
+          </div>
+        </div>
         <div class="update-check" id="update-check" hidden>
           <p class="settings-text" id="update-status" aria-live="polite">Checks for a new version each time the app opens.</p>
           <div class="data-tools">
@@ -769,6 +777,18 @@
     </div>
   </dialog>
 
+  <!-- Shown once, right after first-time setup, in a browser tab only (see app/install.js) -->
+  <dialog id="install-dialog" class="install-dialog" aria-labelledby="install-title">
+    <h2 id="install-title">Install Prep Tracker</h2>
+    <p class="settings-text">Add it to your home screen to open it like any other app, full screen and even with no connection.</p>
+    <div id="install-dialog-steps"></div>
+    <p class="hint">You can find this again in Settings, under About the App.</p>
+    <div class="actions install-actions">
+      <button type="button" id="install-later">Not now</button>
+      <button type="button" class="primary" id="install-dialog-btn" hidden>Install</button>
+    </div>
+  </dialog>
+
   <!-- Shown at most once, a month after first use (see app/tip.js) -->
   <dialog id="tip-dialog" class="tip-dialog" aria-labelledby="tip-title">
     <h2 id="tip-title">Finding Prep Tracker Useful?</h2>
@@ -814,6 +834,7 @@
   <script src="app/welcome.js"></script>
   <script src="app/tip.js"></script>
   <script src="app/update.js"></script>
+  <script src="app/install.js"></script>
   <script src="app/main.js"></script>
   <script src="scan.js"></script>
 </body>
