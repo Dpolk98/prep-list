@@ -54,6 +54,7 @@ if (hadSavedData) {
 recordFirstOpened();
 resetForm();
 render();
+renderInstallAbout();
 finishUpdateIfPending();
 if (!hadSavedData) openWelcome();
 else askForTierIfNeeded();

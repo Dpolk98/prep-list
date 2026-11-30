@@ -8,6 +8,7 @@ function renderOverview(wd) {
   $('stat-expired').textContent = state.items.filter((i) => statusOf(i) === 'expired').length;
   $('stat-water').textContent = formatDays(wd);
 
+  renderInstallCard();
   renderBatteryCard();
   renderCelebration();
   renderBackupReminder();
