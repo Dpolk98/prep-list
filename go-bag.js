@@ -229,9 +229,25 @@ function goBagSize(liters) {
   return GO_BAG_SIZES_L.find((size) => liters <= size * GO_BAG_FILL) ?? GO_BAG_LIMIT_L;
 }
 
+// The volume the user entered for a bag, in liters, or null when it was left
+// blank (the bag then uses goBagSize). Rounded to one decimal place.
+const GO_BAG_VOLUME_MIN = 1;
+const GO_BAG_VOLUME_MAX = 150;
+function goBagVolume(v) {
+  if (v === '' || v === null || v === undefined) return null;
+  const n = Math.round(Number(v) * 10) / 10;
+  return Number.isFinite(n) && n >= GO_BAG_VOLUME_MIN && n <= GO_BAG_VOLUME_MAX ? n : null;
+}
+
+// A bag's size: the volume the user entered, or the recommended size.
+function bagLiters(bag, listLiters) {
+  return bag?.volume ?? goBagSize(listLiters);
+}
+
 // Saved Go-Bag data:
-//   bags:    [{ id, name, type, location, packed }], in the order added.
-//            type is a GO_BAG_MODES key; packed is the names of gear packed
+//   bags:    [{ id, name, type, location, volume, packed }], in the order
+//            added. type is a GO_BAG_MODES key; volume is liters the user
+//            entered, or null for the recommended size; packed is the names of gear packed
 //            in that bag (only names still on the list are kept, in case
 //            gear is renamed). There's always at least one bag.
 //   current: the id of the bag the page shows.
@@ -255,6 +271,7 @@ function normalizeGoBag(data) {
       name: text(b.name, GO_BAG_NAME_MAX) || GO_BAG_DEFAULT_NAME,
       type: goBagMode(b.type),
       location: text(b.location, GO_BAG_LOCATION_MAX),
+      volume: goBagVolume(b.volume),
       packed: clean(b.packed),
     };
   };

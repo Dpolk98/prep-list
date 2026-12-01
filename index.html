@@ -357,7 +357,7 @@
         <details class="estimate-note">
           <summary><strong>Sizes and weights are estimates.</strong><span class="more">Keeping it light</span></summary>
           <p>Each figure is typical for compact gear, rounded. Real packing leaves gaps, so leave a few liters free.</p>
-          <p>The bag size is the smallest of 20, 25, or 30 L that the list fills no more than three quarters of, leaving the rest for gaps and personal items. It depends on the bag’s type and your Local Hazards.</p>
+          <p>The bag size is the smallest of 20, 25, or 30 L that the list fills no more than three quarters of, leaving the rest for gaps and personal items. It depends on the bag’s type and your Local Hazards. If you entered your bag’s volume, that’s used instead.</p>
           <p>A common hiking guideline is to keep a loaded pack under about 20% of your body weight. Water is the heaviest thing in the bag, at about 2.2 lb per liter.</p>
           <p>A 30 L pack is a large daypack: small enough to carry all day, to keep under a desk or in a car, and to grab on the way out the door.</p>
         </details>
@@ -738,6 +738,10 @@
           <legend>Type</legend>
           <div class="tier-options gobag-type-options" id="gobag-bag-type"></div>
         </fieldset>
+        <label class="wide"><span>Volume in liters <span class="optional">(optional)</span></span>
+          <input id="gobag-bag-volume" type="number" min="1" max="150" step="any" inputmode="decimal" enterkeyhint="done" placeholder="e.g. 25" aria-describedby="gobag-bag-volume-hint">
+          <span class="field-hint" id="gobag-bag-volume-hint">Leave blank to use the recommended size for the bag’s list.</span>
+        </label>
         <label class="wide">Where it’s kept
           <input id="gobag-bag-location" maxlength="60" enterkeyhint="done" placeholder="e.g. Under my desk at work">
         </label>

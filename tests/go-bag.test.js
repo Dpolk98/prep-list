@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { HAZARDS, GO_BAG, GO_BAG_HAZARDS, GO_BAG_LIMIT_L, GO_BAG_SIZES_L, goBagSections, goBagTotals, goBagSize, normalizeGoBag } = require('./load');
+const { HAZARDS, GO_BAG, GO_BAG_HAZARDS, GO_BAG_LIMIT_L, GO_BAG_SIZES_L, goBagSections, goBagTotals, goBagSize, goBagVolume, bagLiters, normalizeGoBag } = require('./load');
 
 const allGear = () => [...GO_BAG.flatMap((s) => s.gear), ...Object.values(GO_BAG_HAZARDS).flat()];
 
@@ -75,9 +75,9 @@ test('the bag is separate from the inventory', () => {
 
 test('saved data always has at least one bag, with only names still on the list', () => {
   assert.equal(JSON.stringify(normalizeGoBag(undefined)),
-    '{"bags":[{"id":"bag-1","name":"My go-bag","type":"both","location":"","packed":[]}],"current":"bag-1","asked":false}');
+    '{"bags":[{"id":"bag-1","name":"My go-bag","type":"both","location":"","volume":null,"packed":[]}],"current":"bag-1","asked":false}');
   const g = normalizeGoBag({ bags: [{ id: 'a', name: '  Work  ', type: 'home', location: 'Desk', packed: ['Whistle', 'Whistle', 'Gone', 3] }] });
-  assert.equal(JSON.stringify(g.bags[0]), '{"id":"a","name":"Work","type":"home","location":"Desk","packed":["Whistle"]}');
+  assert.equal(JSON.stringify(g.bags[0]), '{"id":"a","name":"Work","type":"home","location":"Desk","volume":null,"packed":["Whistle"]}');
   assert.equal(normalizeGoBag({ asked: true }).asked, true);
   assert.equal(normalizeGoBag({ asked: 'yes' }).asked, false);
 });
@@ -133,4 +133,18 @@ test('bags get unique ids, names, and types, and a missing current bag falls bac
   assert.equal(g.bags[1].name, 'My go-bag');
   assert.equal(g.current, g.bags[0].id);
   assert.ok(normalizeGoBag({ bags: [{ name: 'x'.repeat(99) }] }).bags[0].name.length <= 40);
+});
+
+test('a bag’s own volume replaces the recommended size; blank keeps it', () => {
+  assert.equal(goBagVolume(''), null);
+  assert.equal(goBagVolume(undefined), null);
+  assert.equal(goBagVolume('25'), 25);
+  assert.equal(goBagVolume(22.46), 22.5);
+  assert.equal(goBagVolume(0), null);
+  assert.equal(goBagVolume(500), null);
+  assert.equal(goBagVolume('abc'), null);
+  assert.equal(bagLiters({ volume: null }, 15.1), goBagSize(15.1));
+  assert.equal(bagLiters({ volume: 40 }, 15.1), 40);
+  assert.equal(normalizeGoBag({ bags: [{ id: 'a', volume: 28 }] }).bags[0].volume, 28);
+  assert.equal(normalizeGoBag({ bags: [{ id: 'a', volume: -3 }] }).bags[0].volume, null);
 });

@@ -57,7 +57,7 @@ function bagSquare(bag, hazards) {
       ${useTag(bag.type)}
       <span class="gobag-bag-where ${bag.location ? '' : 'none'}">${bag.location ? escapeHtml(bag.location) : 'No location yet'}</span>
       <span class="gobag-bag-bar" aria-hidden="true"><span style="width:${pct}%"></span></span>
-      <span class="gobag-bag-status">${t.count && t.packedCount === t.count ? `<span class="all-packed">${packedStatus(t)}</span>` : packedStatus(t)} · ${goBagSize(t.liters)} L</span>
+      <span class="gobag-bag-status">${t.count && t.packedCount === t.count ? `<span class="all-packed">${packedStatus(t)}</span>` : packedStatus(t)} · ${round1(bagLiters(bag, t.liters))} L</span>
     </button>`;
 }
 
@@ -66,7 +66,8 @@ function renderGoBag() {
   const bag = currentBag();
   const mode = bag.type;
   const { sections, t } = bagTotals(bag, hazards);
-  const limit = goBagSize(t.liters);
+  const limit = bagLiters(bag, t.liters);
+  const own = bag.volume != null; // the user entered the bag's volume
 
   // Your bags: a square for each bag, then one for adding another.
   const n = state.goBag.bags.length;
@@ -81,11 +82,11 @@ function renderGoBag() {
   $('gobag-current-name').textContent = bag.name;
   $('gobag-current-meta').innerHTML = `${useTag(mode)}<span>${bag.location ? escapeHtml(bag.location) : 'No location yet'}</span>`;
   $('gobag-mode-blurb').textContent = GO_BAG_MODES[mode].blurb;
-  $('gobag-size-label').textContent = `of space packed in a ${limit} L bag, estimated`;
+  $('gobag-size-label').textContent = `of space packed in ${own ? 'your' : 'a'} ${round1(limit)} L bag, estimated`;
 
   // Space and weight meter.
   $('gobag-liters').textContent = round1(t.packedLiters);
-  $('gobag-limit').textContent = ` / ${limit} L`;
+  $('gobag-limit').textContent = ` / ${round1(limit)} L`;
   $('gobag-bar').style.width = `${Math.min(100, Math.round((t.packedLiters / limit) * 100))}%`;
   $('gobag-bar').classList.toggle('over', t.packedLiters > limit);
   $('gobag-plan-mark').style.left = `${Math.min(100, (t.liters / limit) * 100)}%`;
@@ -95,8 +96,8 @@ function renderGoBag() {
     : `Nothing packed yet. Tick things off below as they go in the bag.`;
   const which = mode === 'both' ? 'The full list' : `The ${GO_BAG_MODES[mode].label} list`;
   $('gobag-plan').innerHTML = left >= 0
-    ? `${which} ${state.hazards.length ? `for your Local Hazards ` : ''}comes to about <strong>${litersText(t.liters)}</strong> and <strong>${poundsText(t.lb)}</strong>, marked on the bar, so a <strong>${limit} L bag</strong> is enough. That leaves about ${litersText(left)} for the gaps between things and for personal items.`
-    : `${which} comes to about <strong>${litersText(t.liters)}</strong>, which is over the ${limit} L limit. Wear the bulkiest layer, keep walking shoes at work or in the car, or leave out what you’re least likely to need.`;
+    ? `${which} ${state.hazards.length ? `for your Local Hazards ` : ''}comes to about <strong>${litersText(t.liters)}</strong> and <strong>${poundsText(t.lb)}</strong>, marked on the bar, so ${own ? `your <strong>${round1(limit)} L bag</strong> has room for it` : `a <strong>${limit} L bag</strong> is enough`}. That leaves about ${litersText(left)} for the gaps between things and for personal items.`
+    : `${which} comes to about <strong>${litersText(t.liters)}</strong>, which is over ${own ? `your ${round1(limit)} L bag` : `the ${limit} L limit`}. Wear the bulkiest layer, keep walking shoes at work or in the car, or leave out what you’re least likely to need.`;
   $('gobag-plan').classList.toggle('warn-text', left < 0);
 
   // The packing list, in collapsible sections.
@@ -188,6 +189,7 @@ function openBagDialog(bag = null) {
   delete $('gobag-bag-delete').dataset.confirm;
   $('gobag-bag-name').value = bag?.name || '';
   $('gobag-bag-location').value = bag?.location || '';
+  $('gobag-bag-volume').value = bag?.volume ?? '';
   const type = bag?.type || 'both';
   $('gobag-bag-type').innerHTML = Object.entries(GO_BAG_MODES).map(([id, m]) => `
     <label class="tier-option gobag-type-option">
@@ -205,15 +207,17 @@ $('gobag-bag-form').addEventListener('submit', (e) => {
   if (!name) return;
   const type = goBagMode($('gobag-bag-form').elements['gobag-type'].value);
   const location = $('gobag-bag-location').value.trim().slice(0, GO_BAG_LOCATION_MAX);
+  // A blank or out-of-range volume uses the recommended size.
+  const volume = goBagVolume($('gobag-bag-volume').value);
   const bag = editingBagId && state.goBag.bags.find((b) => b.id === editingBagId);
   if (bag) {
     // Changing the type keeps everything packed: gear the new type doesn't
     // list is hidden, and comes back if the type is changed back.
     if (bag.type !== type) goBagOpen.clear();
-    Object.assign(bag, { name, type, location });
+    Object.assign(bag, { name, type, location, volume });
   } else {
     const id = newId();
-    state.goBag.bags.push({ id, name, type, location, packed: [] });
+    state.goBag.bags.push({ id, name, type, location, volume, packed: [] });
     state.goBag.current = id;
     goBagOpen.clear();
   }
