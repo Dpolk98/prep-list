@@ -160,9 +160,14 @@ function settingsMenu() {
   const groups = [...new Set(SETTINGS_PAGES.map((p) => p.group))];
   return groups.map((g) => `
     <ul class="card settings-list">
-      ${SETTINGS_PAGES.filter((p) => p.group === g).map((p) => `
+      ${SETTINGS_PAGES.filter((p) => p.group === g && settingsPageShown(p)).map((p) => `
         <li><a href="#/${p.slug}">${icon(p.icon)}<span>${escapeHtml(p.name)}</span>${icon('chevronRight')}</a></li>`).join('')}
     </ul>`).join('');
+}
+
+// Contact the Developer stays out of the list until it has a key to send with.
+function settingsPageShown(p) {
+  return p.section !== 'contact' || contactReady();
 }
 
 // The list of titles on Settings itself, or one setting's page.

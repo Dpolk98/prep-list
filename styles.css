@@ -810,6 +810,22 @@ button.hazard-chip::after { content: '›'; margin-left: 2px; font-weight: 700; 
 .update-bar h2 { margin: 0 0 4px; font-size: 1rem; color: var(--accent); }
 .update-bar p { margin: 0 0 12px; font-size: .92rem; }
 .update-check .data-tools { margin-top: 8px; }
+
+/* Contact the Developer (app/contact.js) */
+.contact-form { display: flex; flex-direction: column; gap: 12px; }
+.contact-form select, .contact-form input { width: 100%; }
+.contact-form textarea {
+  font: inherit; font-size: .95rem; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+  width: 100%; min-height: 8em; resize: vertical; box-sizing: border-box;
+}
+@media (pointer: coarse) { .contact-form textarea { font-size: 16px; } }
+.contact-form textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.contact-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.contact-privacy { margin: 0; }
+.contact-status { margin: 0; font-size: .88rem; padding: 8px 10px; border-radius: 8px; color: var(--warn); background: var(--warn-bg); }
+.contact-status[data-kind="error"] { color: var(--bad); background: var(--bad-bg); }
+.contact-sent h3 { margin: 4px 0 6px; }
 /* "Updating…" then "Update complete" (app/update.js). */
 .update-dialog { width: min(360px, calc(100vw - 32px)); text-align: center; }
 /* It has nothing to press while updating, so the pop-up itself takes focus;
