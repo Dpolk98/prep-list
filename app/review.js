@@ -200,7 +200,13 @@ function renderReview() {
       ${ahead}
     </section>
 
-    <p class="review-closing">Every item on the shelf is one less thing to worry about when something unexpected happens. Thank you for looking after your household, and here’s to another steady year.</p>`;
+    <p class="review-closing">Every item on the shelf is one less thing to worry about when something unexpected happens. Thank you for looking after your household, and here’s to another steady year.</p>
+
+    <section class="card review-tip">
+      <h2>Finding Prep Tracker Useful?</h2>
+      <p class="settings-text">If it’s helped you this year and you’d like to say thanks, you can leave a tip on Ko-fi. Even if you choose not to, this app will remain completely free, forever.</p>
+      <a class="button-link primary" id="review-tip-link" href="${KOFI_URL}" target="_blank" rel="noopener">Leave a tip ↗</a>
+    </section>`;
 
   if (celebrateOnOpen) {
     celebrateOnOpen = false;
@@ -209,6 +215,11 @@ function renderReview() {
 }
 
 $('review-content').addEventListener('click', (e) => {
+  // Tipping from here counts too, so the one-time popup never asks (app/tip.js).
+  if (e.target.closest('#review-tip-link')) {
+    if (!tipInfo().done) saveTipInfo({ ...tipInfo(), done: 'tipped' });
+    return;
+  }
   const btn = e.target.closest('[data-metric]');
   if (!btn) return;
   reviewMetric = btn.dataset.metric;
