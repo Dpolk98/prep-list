@@ -1119,6 +1119,10 @@ body.low-power *, body.low-power *::before, body.low-power *::after { animation:
 .ahead-text span { color: var(--muted); }
 .ahead-row .mini-bar { height: 6px; }
 .review-closing { text-align: center; color: var(--muted); max-width: 52ch; margin: 18px auto 8px; font-size: .92rem; }
+/* The last card: an invitation to tip on Ko-fi */
+.review-tip { text-align: center; margin-top: 18px; }
+.review-tip h2 { margin: 0 0 6px; }
+.review-tip p { margin: 0 auto 14px; max-width: 52ch; }
 
 /* Confetti, once, when the yearly card is opened */
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
