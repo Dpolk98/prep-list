@@ -686,6 +686,30 @@ dialog .hint { margin: 0 0 14px; display: block; }
 .tier-option .tier-goal { font-size: .78rem; color: var(--muted); margin-top: 6px; }
 .tier-option:hover { border-color: var(--accent); }
 .tier-option.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+/* Prep Duration slider (Settings and setup): one stop per tier, evenly spaced,
+   a tappable label under each stop, and the chosen tier's card below. Each
+   label is centred on its stop and no wider than the gap between stops, so
+   on narrow phones a long one wraps onto two lines instead of overlapping;
+   the end labels line up with the ends of the track. --thumb is about the
+   thumb's width and --gaps the number of gaps between stops. */
+.tier-picker { --thumb: 18px; --gaps: 4; container-type: inline-size; }
+.tier-picker .tier-range { display: block; width: 100%; margin: 4px 0 0; padding: 0; border: 0; background: none; accent-color: var(--accent); min-height: 32px; }
+.tier-picker .tier-range:focus { outline: none; }
+.tier-picker .tier-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 999px; }
+.tier-scale { position: relative; height: calc(2.4em + 8px); font-size: .78rem; }
+@container (min-width: 380px) { .tier-scale { height: calc(1.2em + 10px); } }
+.tier-scale button {
+  --gap: calc((100% - var(--thumb)) / var(--gaps));
+  position: absolute; top: 0; width: var(--gap);
+  left: calc(var(--thumb) / 2 + var(--n) * var(--gap)); transform: translateX(-50%);
+  padding: 4px 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  font-size: inherit; line-height: 1.2; text-align: center; color: var(--muted); min-height: 0;
+}
+.tier-scale button:first-child { left: 0; transform: none; text-align: left; width: calc(var(--gap) / 2 + var(--thumb) / 2); }
+.tier-scale button:last-child { left: auto; right: 0; transform: none; text-align: right; width: calc(var(--gap) / 2 + var(--thumb) / 2); }
+.tier-scale button.selected { color: var(--accent); font-weight: 700; }
+.tier-picker .tier-detail { margin-top: 4px; cursor: default; }
+.tier-detail .tier-mindset { font-size: .85rem; color: var(--muted); margin-top: 4px; }
 /* First-use setup */
 .setup-progress { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
 .setup-progress span { height: 4px; border-radius: 999px; background: var(--border); }

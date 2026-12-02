@@ -1,19 +1,71 @@
 // ---------- Rendering: settings ----------
 
-// One button per tier, used on the Settings page and the first-use picker.
-function tierOptions(selectedId = state.tier) {
-  return TIERS.map((t) => {
-    const goal = t.days === null
-      ? `${money.format(savingsGoal(t))} for ${state.savings.beyondYears} yrs`
-      : money.format(savingsGoal(t));
-    const selected = t.id === selectedId;
-    return `
-      <button value="${t.id}" data-tier="${t.id}" class="tier-option ${selected ? 'selected' : ''}" aria-pressed="${selected}">
-        <strong>${t.name}</strong>
-        <span class="tier-title">${t.title}</span>
-        <span class="tier-goal">Savings goal ${goal}</span>
-      </button>`;
-  }).join('');
+// ---------- Prep Duration slider ----------
+// One slider with a stop per tier, used on the Settings page and in setup.
+// The stops are evenly spaced (not to scale), each has a tappable label, and
+// the chosen tier is described in a card underneath that resizes with the
+// theme's animation as you slide.
+function tierGoalText(t) {
+  return t.days === null
+    ? `${money.format(savingsGoal(t))} for ${state.savings.beyondYears} yrs`
+    : money.format(savingsGoal(t));
+}
+
+function tierDetail(t) {
+  return `
+    <strong>${escapeHtml(t.name)}</strong>
+    <span class="tier-title">${escapeHtml(t.title)}</span>
+    <span class="tier-mindset">${escapeHtml(t.mindset)}</span>
+    <span class="tier-goal">Savings goal ${tierGoalText(t)}</span>`;
+}
+
+const tierIndex = (id) => Math.max(0, TIERS.findIndex((t) => t.id === id));
+
+function tierPicker(selectedId = state.tier) {
+  const i = tierIndex(selectedId);
+  const last = TIERS.length - 1;
+  return `
+    <input type="range" class="tier-range" min="0" max="${last}" step="1" value="${i}"
+      aria-label="Prep Duration" aria-valuetext="${escapeHtml(TIERS[i].name)}">
+    <div class="tier-scale" aria-hidden="true" style="--gaps: ${last}">
+      ${TIERS.map((t, n) => `<button type="button" tabindex="-1" data-stop="${n}" class="${n === i ? 'selected' : ''}" style="--n: ${n}">${escapeHtml(t.name)}</button>`).join('')}
+    </div>
+    <div class="tier-option selected tier-detail" aria-live="polite">${tierDetail(TIERS[i])}</div>`;
+}
+
+// Moves a picker to tier `n` and redraws its card, animating the change in
+// size. Returns the tier's id.
+function showTierStop(box, n) {
+  const range = box.querySelector('.tier-range');
+  if (Number(range.value) !== n) range.value = n;
+  range.setAttribute('aria-valuetext', TIERS[n].name);
+  box.querySelectorAll('[data-stop]').forEach((b) => b.classList.toggle('selected', Number(b.dataset.stop) === n));
+  const detail = box.querySelector('.tier-detail');
+  animateSize(detail, () => { detail.innerHTML = tierDetail(TIERS[n]); });
+  return TIERS[n].id;
+}
+
+// Builds the picker in `box`, or brings an existing one up to date without
+// rebuilding it (so a slide in progress isn't interrupted).
+function renderTierPicker(box, selectedId) {
+  if (!box.querySelector('.tier-range')) { box.innerHTML = tierPicker(selectedId); return; }
+  const n = tierIndex(selectedId);
+  if (Number(box.querySelector('.tier-range').value) !== n) showTierStop(box, n);
+  else box.querySelector('.tier-detail').innerHTML = tierDetail(TIERS[n]);
+}
+
+// Calls `pick(id)` whenever the slider moves or a label is tapped.
+function onTierPick(box, pick) {
+  box.addEventListener('input', (e) => {
+    if (e.target.matches('.tier-range')) pick(showTierStop(box, Number(e.target.value)));
+  });
+  box.addEventListener('click', (e) => {
+    const stop = e.target.closest('[data-stop]');
+    if (!stop) return;
+    const id = showTierStop(box, Number(stop.dataset.stop));
+    box.querySelector('.tier-range').focus();
+    pick(id);
+  });
 }
 
 // One checkbox per hazard, used on the Settings page and in onboarding.
@@ -180,7 +232,7 @@ function renderSettings(page) {
   if (section === 'household' && !householdFromForm && !$('settings-household').contains(document.activeElement)) {
     $('settings-household').innerHTML = householdForm(state);
   }
-  if (section === 'tier') $('settings-tiers').innerHTML = tierOptions();
+  if (section === 'tier') renderTierPicker($('settings-tiers'), state.tier);
   if (section === 'hazards') $('settings-hazards').innerHTML = hazardOptions();
   if (section === 'theme') $('settings-themes').innerHTML = themeOptions();
   if (section === 'savings') renderSavingsSettings();
@@ -193,13 +245,11 @@ function renderSettings(page) {
   }
 }
 
-$('settings-tiers').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-tier]');
-  if (!btn || btn.dataset.tier === state.tier) return;
-  state.tier = btn.dataset.tier;
+onTierPick($('settings-tiers'), (id) => {
+  if (id === state.tier) return;
+  state.tier = id;
   saveState();
   render();
-  $('settings-tiers').querySelector(`[data-tier="${state.tier}"]`)?.focus();
 });
 
 // The age and income pickers on the Savings goal settings page, and the goal they give.
@@ -255,7 +305,7 @@ let setup = null; // { step, tier, household, hazards, ageRange, incomeBracket }
 const SETUP_STEPS = [
   {
     title: 'How Long Are You Preparing For?',
-    hint: 'Each tier builds on the ones before it. You can change this any time in Settings.',
+    hint: 'Slide to choose. Each tier builds on the ones before it. You can change this any time in Settings.',
   },
   {
     title: 'Who Are You Preparing For?',
@@ -275,7 +325,7 @@ const SETUP_STEPS = [
 // can be cancelled, which leaves everything as it was.
 function openSetup() {
   setup = {
-    step: 1, tier: state.tier, hazards: [...state.hazards], again: Boolean(state.tier),
+    step: 1, tier: state.tier || TIERS[0].id, hazards: [...state.hazards], again: Boolean(state.tier),
     // A first run starts with both boxes clear; a run from Settings starts
     // from your current answers.
     household: state.tier
@@ -302,7 +352,7 @@ function renderSetup() {
   $('setup-household').hidden = step !== 2;
   $('setup-hazards').hidden = step !== 3;
   $('setup-savings').hidden = step !== 4;
-  if (step === 1) $('setup-tier').innerHTML = tierOptions(setup.tier);
+  if (step === 1) $('setup-tier').innerHTML = tierPicker(setup.tier);
   if (step === 2) $('setup-household').innerHTML = householdForm(setup.household);
   if (step === 3) $('setup-hazards').innerHTML = hazardOptions(setup.hazards);
   if (step === 4) {
@@ -311,16 +361,14 @@ function renderSetup() {
   }
   $('setup-back').hidden = step === 1 && !setup.again;
   $('setup-back').textContent = step === 1 ? 'Cancel' : 'Back';
-  // Choosing a tier moves straight on; Continue is there when coming back.
-  $('setup-next').hidden = step === 1 && !setup.tier;
   $('setup-next').textContent = step === SETUP_STEPS.length ? 'Finish' : 'Continue';
 }
 
 // Focus lands on what's useful for each step, without bringing up a
-// phone's keyboard: the chosen (or first) tier, then the adults + button,
+// phone's keyboard: the Prep Duration slider, then the adults + button,
 // then the first hazard.
 function focusSetup() {
-  const target = setup.step === 1 ? ($('setup-tier').querySelector('.selected') || $('setup-tier').querySelector('button'))
+  const target = setup.step === 1 ? $('setup-tier').querySelector('.tier-range')
     : setup.step === 2 ? $('setup-household').querySelector('[data-by="1"]')
     : setup.step === 3 ? $('setup-hazards').querySelector('input')
     : $('setup-age');
@@ -366,12 +414,7 @@ function finishSetup() {
   if (firstTime) offerInstallAfterSetup();
 }
 
-$('setup-tier').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-tier]');
-  if (!btn) return;
-  setup.tier = btn.dataset.tier;
-  goToSetupStep(2);
-});
+onTierPick($('setup-tier'), (id) => { setup.tier = id; });
 $('setup-next').addEventListener('click', () => {
   if (setup.step < SETUP_STEPS.length) goToSetupStep(setup.step + 1);
   else finishSetup();
