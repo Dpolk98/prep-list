@@ -411,7 +411,8 @@ function finishSetup() {
   saveState();
   $('setup-dialog').close();
   render();
-  if (firstTime) offerInstallAfterSetup();
+  // The tour offer comes first; the install pop-up follows it (app/tour.js).
+  if (firstTime) offerTourAfterSetup();
 }
 
 onTierPick($('setup-tier'), (id) => { setup.tier = id; });
