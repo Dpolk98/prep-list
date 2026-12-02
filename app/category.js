@@ -200,6 +200,27 @@ function groupOf(item) {
   return { key: type.id, name: type.name, order: types.indexOf(type), icon: typeIcon(item.category, type.id) };
 }
 
+// How each category's inventory is arranged: by type (the default) or by
+// where things are stored. Remembered per category in this browser.
+const ARRANGE_KEY = 'prep-tracker:arrange';
+let arrangeChoices = {};
+try { arrangeChoices = JSON.parse(localStorage.getItem(ARRANGE_KEY)) || {}; } catch { /* no storage */ }
+const arrangeBy = (cat) => (arrangeChoices[cat] === 'location' ? 'location' : 'type');
+function setArrangeBy(cat, by) {
+  if (by === 'location') arrangeChoices[cat] = by; else delete arrangeChoices[cat];
+  try { localStorage.setItem(ARRANGE_KEY, JSON.stringify(arrangeChoices)); } catch { /* no storage */ }
+}
+
+// Which location group an item belongs to. Locations match without regard to
+// case or extra spaces; items with none share a group at the end.
+const NO_LOCATION = 'loc:';
+function locationGroupOf(item) {
+  const label = (item.location || '').trim().replace(/\s+/g, ' ');
+  return label
+    ? { key: `loc:${label.toLowerCase()}`, name: label, order: 0, icon: 'pin' }
+    : { key: NO_LOCATION, name: 'No location set', order: 1, icon: 'pin' };
+}
+
 // Open/closed groups the user chose, per category, remembered in this browser.
 const GROUPS_KEY = 'prep-tracker:open-groups';
 let groupChoices = {};
@@ -240,27 +261,36 @@ function renderInventory(page) {
 
   // Grouping depends on everything in the category, not just what the
   // filters show, so the list doesn't change shape while you search.
+  // By location, items are always grouped; by type, only once there are
+  // more than a few types.
+  const byLocation = arrangeBy(page.cat) === 'location';
+  $('group-by').value = byLocation ? 'location' : 'type';
+  $('group-by').hidden = items.length === 0;
+  const groupFor = byLocation ? locationGroupOf : groupOf;
   const typeCount = new Set(items.map((i) => i.type || NO_TYPE)).size;
   const groups = new Map();
-  if (typeCount > GROUP_AFTER_TYPES) {
+  if (byLocation || typeCount > GROUP_AFTER_TYPES) {
     for (const i of items) {
-      const g = groupOf(i);
+      const g = groupFor(i);
       if (!groups.has(g.key)) groups.set(g.key, { ...g, all: [], shown: [], urgency: STATUS_ORDER.ok });
       const group = groups.get(g.key);
       group.all.push(i);
       group.urgency = Math.min(group.urgency, STATUS_ORDER[statusOf(i)]);
     }
-    for (const i of visible) groups.get(groupOf(i).key).shown.push(i);
+    for (const i of visible) groups.get(groupFor(i).key).shown.push(i);
   }
 
-  if (groups.size < 2) {
+  if (groups.size < (byLocation ? 1 : 2)) {
     $('group-tools').hidden = true;
     $('items').innerHTML = visible.length ? `<ul class="items">${visible.map(itemRow).join('')}</ul>` : '';
   } else {
-    // Groups needing attention first, then in Type-list order.
+    // By type: groups needing attention first, then in Type-list order.
+    // By location: A to Z, with "No location set" last.
     const list = [...groups.values()]
       .filter((g) => g.shown.length)
-      .sort((a, b) => a.urgency - b.urgency || a.order - b.order || a.name.localeCompare(b.name));
+      .sort(byLocation
+        ? (a, b) => a.order - b.order || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+        : (a, b) => a.urgency - b.urgency || a.order - b.order || a.name.localeCompare(b.name));
 
     $('items').innerHTML = list.map((g) => {
       const expired = g.all.filter((i) => statusOf(i) === 'expired').length;

@@ -103,6 +103,12 @@ for (const id of ['search', 'filter-status']) {
   $(id).addEventListener('input', render);
 }
 
+// Arranging by type or location redraws the list; its height change animates.
+$('group-by').addEventListener('change', () => {
+  setArrangeBy(currentPage().cat, $('group-by').value);
+  animateSize($('items'), render);
+});
+
 $('settings-hazards').addEventListener('change', () => {
   const checked = [...$('settings-hazards').querySelectorAll('input:checked')].map((el) => el.value);
   state.hazards = HAZARDS.map((h) => h.id).filter((id) => checked.includes(id));
