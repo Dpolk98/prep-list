@@ -1,5 +1,5 @@
 // ---------- Rendering: pantry recipes ----------
-// Simple meals from the staples on the What to Buy lists (recipes.js), for
+// Simple meals from the staples in Suggestions (recipes.js), for
 // the chosen tier and the tiers below it. The page opens from a link at the
 // bottom of Food and of Quick Reference; its back button returns to
 // whichever one opened it. The recipes are bundled with the app (recipes.js),
@@ -11,7 +11,7 @@ try { recipesFrom = sessionStorage.getItem('prep-tracker:recipes-from') || 'food
 // The link row at the bottom of Food and Quick Reference.
 for (const list of document.querySelectorAll('.recipes-link')) {
   list.innerHTML = `
-    <li><a href="#/recipes">${icon('utensils')}<span>Pantry Recipes<small>Meals from the staples on your What to Buy lists</small></span>${icon('chevronRight')}</a></li>`;
+    <li><a href="#/recipes">${icon('utensils')}<span>Pantry Recipes<small>Meals from the staples in your Suggestions</small></span>${icon('chevronRight')}</a></li>`;
   list.querySelector('a').addEventListener('click', () => {
     recipesFrom = list.dataset.from;
     try { sessionStorage.setItem('prep-tracker:recipes-from', recipesFrom); } catch { /* not essential */ }
@@ -32,7 +32,7 @@ function recipeBody(r) {
 }
 
 // "6 Months · Your Tier", then "1 Month · Foundation" for the tiers below.
-// Each is a collapsible section; only your tier's starts open, like What to Buy.
+// Each is a collapsible section; only your tier's starts open, like Suggestions.
 const recipeSectionLabel = (tier, own) => titleCase(`${tier.name} · ${own ? 'your tier' : 'foundation'}`);
 
 function currentRecipeSections() {
@@ -48,7 +48,7 @@ function renderRecipes() {
   $('recipes-intro').textContent =
     `Ideas for meals using the food that people usually store at the ${tier.name} tier` +
     `${tier === TIERS[0] ? '. ' : ' and the tiers before it. '}` +
-    'Each one is built from things on the What to Buy lists on the Food page.';
+    'Each one is built from things in Suggestions on the Food page.';
   if (recipesShownFor === tier.id) return;
   recipesShownFor = tier.id;
 

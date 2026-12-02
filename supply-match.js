@@ -1,4 +1,4 @@
-// Which What to buy suggestions the inventory already covers.
+// Which Suggestions items the inventory already covers.
 //
 // A suggestion counts as owned once the inventory holds at least one of it
 // (quantity above 0) in the suggestion's category, either:
@@ -38,7 +38,7 @@ function addedFrom(item, supply) {
     supplyNameKey(item.supply) === supplyNameKey(supply.name);
 }
 
-// The What to buy (or Plans and Skills) list for one category, split into
+// The Suggestions (or Plans and Skills) list for one category, split into
 // sections: your Local Hazards first, then your tier, then the foundation
 // tiers it builds on, nearest first. A name is only listed once.
 //

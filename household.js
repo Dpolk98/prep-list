@@ -7,8 +7,8 @@
 // estimates count everyone the same, and older versions of the app, and
 // backups made with them, only know `people`.
 //
-// The checkboxes hide or show suggestions across the app. A What to buy
-// suggestion, item type, or grab list entry marked `needs: 'meds'`,
+// The checkboxes hide or show suggestions across the app. A Suggestions
+// item, item type, or grab list entry marked `needs: 'meds'`,
 // `needs: 'pets'` or `needs: 'infants'` only appears when its box is ticked.
 // The infants box only applies (and only shows) when there are children.
 

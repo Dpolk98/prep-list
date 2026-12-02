@@ -170,7 +170,7 @@ const GO_BAG_HAZARDS = {
 const gearLiters = (g) => (g.outside ? 0 : g.liters || 0);
 
 // The Go-Bag list, split into sections: your Local Hazards first (like the
-// What to buy lists), then the core sections. A name is only listed once.
+// Suggestions lists), then the core sections. A name is only listed once.
 //
 // `hazards` are the chosen hazards (hazards.js), `packed` is the names of
 // gear ticked off as packed, and `mode` is which list to show (GO_BAG_MODES).

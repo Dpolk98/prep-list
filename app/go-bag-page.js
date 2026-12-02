@@ -29,7 +29,7 @@ function gearRow({ gear: g, packed }) {
 }
 
 // Sections the user opened or closed, by id, kept until the app is closed
-// (the same as the What to buy sections).
+// (the same as the Suggestions sections).
 const goBagOpen = new Map();
 
 // The bag the page shows.
