@@ -15,7 +15,7 @@ The guide can be read again from the About section on the Settings page.
 
 On first use, setup asks how long you're preparing for, who's in your household (adults, children, special medications, pets), your Local Hazards, and (optionally) your age and income ranges for the investment goal. You can change it any time on the **Settings** page; the tier is under **Settings → Prep Duration**.
 
-The tier is chosen with a slider, in setup and under Prep Duration: one stop per tier, evenly spaced rather than to scale, with each tier's name under its stop (tapping a name jumps there). A card under the slider describes the chosen tier and its savings goal, then lists **What to Keep** for your household at that tier: gallons of water (1 per person per day, up to the tier's 30-day water cap), calories of food (2,000 per person per day, a year at most), rolls of toilet paper (a rough 1 per person every 4 days), and, when the household needs them, days of prescriptions (90 at most, the longest fill most insurers allow) and pet food. The amounts come from `tierAmounts` in `tiers.js`. The card resizes with the theme's animation as you slide. Settings saves as you slide. Arrow keys move one tier at a time, and screen readers announce the tier's name.
+The tier is chosen with a slider, in setup and under Prep Duration: one stop per tier, evenly spaced rather than to scale, with each tier's name under its stop (tapping a name jumps there). A card under the slider describes the chosen tier and its savings goal, and resizes with the theme's animation as you slide. Settings saves as you slide. Arrow keys move one tier at a time, and screen readers announce the tier's name.
 
 | Tier | Focus | Emergency cash goal ($500/week) |
 | --- | --- | --- |

@@ -710,15 +710,6 @@ dialog .hint { margin: 0 0 14px; display: block; }
 .tier-scale button.selected { color: var(--accent); font-weight: 700; }
 .tier-picker .tier-detail { margin-top: 4px; cursor: default; }
 .tier-detail .tier-mindset { font-size: .85rem; color: var(--muted); margin-top: 4px; }
-/* "What to Keep" amounts on the Prep Duration card: label and amount on one
-   line, a short note under each. */
-.tier-amounts { align-self: stretch; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
-.tier-amounts h3 { margin: 0; font-size: .95rem; }
-.tier-amounts .tier-amounts-for { margin: 2px 0 6px; font-size: .8rem; color: var(--muted); }
-.tier-amounts ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.tier-amounts li { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; font-size: .9rem; }
-.tier-amounts li strong { text-align: right; font-size: .95rem; font-variant-numeric: tabular-nums; }
-.tier-amounts .tier-amount-note { grid-column: 1 / -1; font-size: .78rem; color: var(--muted); }
 /* First-use setup */
 .setup-progress { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
 .setup-progress span { height: 4px; border-radius: 999px; background: var(--border); }
