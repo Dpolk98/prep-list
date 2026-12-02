@@ -211,6 +211,8 @@
         </form>
         <datalist id="location-list"></datalist>
       </section>
+      <!-- Food only: a link to Pantry Recipes (filled in by app/recipes.js) -->
+      <ul class="card settings-list recipes-link" id="food-recipes-link" data-from="food" hidden></ul>
     </div>
 
     <!-- ===== Expired / Expiring soon (all categories) ===== -->
@@ -492,6 +494,26 @@
       </div>
       <div id="reference-list"></div>
       <p class="hint ref-note">General guidance from public health agencies, including the CDC, EPA, USDA, FEMA, and the Red Cross. In an emergency, call 911 and follow instructions from local officials.</p>
+      <ul class="card settings-list recipes-link" id="reference-recipes-link" data-from="reference"></ul>
+    </div>
+
+    <!-- ===== Pantry recipes (from Food and Quick Reference) ===== -->
+    <div id="view-recipes" class="view" hidden>
+      <section class="card recipes-intro">
+        <p class="settings-text" id="recipes-intro"></p>
+        <div class="data-tools">
+          <button type="button" class="primary" id="recipes-download">Download recipes</button>
+          <button type="button" id="recipes-print">Print or save as PDF</button>
+        </div>
+        <p class="hint settings-hint">The download is one page that opens in any browser, with or without a connection.</p>
+      </section>
+      <div class="group-tools ref-tools">
+        <button type="button" class="link-btn" id="recipes-toggle">Expand all</button>
+      </div>
+      <div id="recipes-list"></div>
+      <p class="hint ref-note">Cook on a camp stove, grill, or fire outdoors only, never indoors or in a garage. During a boil-water notice, use stored or purified water for cooking and rinsing. Amounts and times are typical; check food as it cooks.</p>
+      <!-- What prints: every recipe, open, in plain black and white -->
+      <article class="recipes-print-doc" id="recipes-print-doc" aria-hidden="true"></article>
     </div>
 
     <!-- ===== Print summary ===== -->
@@ -848,6 +870,7 @@
   <script src="hazards.js"></script>
   <script src="go-bag.js"></script>
   <script src="reference.js"></script>
+  <script src="recipes.js"></script>
   <script src="shelf-life.js"></script>
   <script src="supply-match.js"></script>
   <script src="household.js"></script>
@@ -867,6 +890,7 @@
   <script src="app/low-power.js"></script>
   <script src="app/review.js"></script>
   <script src="app/quick-reference.js"></script>
+  <script src="app/recipes.js"></script>
   <script src="app/grab-list.js"></script>
   <script src="app/go-bag-page.js"></script>
   <script src="app/print.js"></script>

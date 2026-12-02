@@ -957,6 +957,17 @@ body.low-power .update-spinner { animation: none; border-color: var(--accent); }
   .pd-section h3, .pd-group h4 { break-after: avoid; }
   /* The quick reference starts its own page, so it can be posted separately. */
   .pd-reference { break-before: page; margin-top: 0; }
+  /* Pantry Recipes prints its plain copy instead of the page. */
+  #view-recipes > :not(.recipes-print-doc) { display: none !important; }
+  .recipes-print-doc { display: block; }
+  .recipes-print-doc h1 { font-size: 16pt; margin: 0 0 2px; }
+  .recipes-print-doc h2 { font-size: 13pt; margin: 16px 0 6px; padding-bottom: 2px; border-bottom: 1.5pt solid #000; break-after: avoid; }
+  .recipes-print-doc h3 { font-size: 11.5pt; margin: 0; }
+  .recipes-print-doc h4 { font-size: 8.5pt; text-transform: uppercase; letter-spacing: .04em; margin: 6px 0 1px; }
+  .recipes-print-doc ul, .recipes-print-doc ol { margin: 0; padding-left: 18px; }
+  .rd-sub, .rd-meta { margin: 0; font-size: 9pt; color: #444; }
+  .rd-recipe { border: 1px solid #999; border-radius: 6px; padding: 8px 10px; margin: 8px 0; break-inside: avoid; }
+  .recipe-tip { font-size: 9.5pt; margin: 6px 0 0; }
 }
 
 /* ---------- Low-battery mode ---------- */
@@ -1156,6 +1167,25 @@ body.low-power *, body.low-power *::before, body.low-power *::after { animation:
 .ref-table th { text-align: left; font-size: .75rem; font-weight: 600; color: var(--muted); padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border); }
 .ref-table td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border); }
 .ref-note { margin: 14px 0 0; max-width: 62ch; }
+
+/* ---------- Pantry Recipes ---------- */
+
+/* The link at the bottom of Food and Quick Reference: one settings-style row */
+.recipes-link { margin: 14px 0 0; }
+.recipes-link small { display: block; color: var(--muted); font-size: .82rem; margin-top: 1px; }
+.recipes-intro .settings-text { margin-top: 0; }
+.recipes-intro .settings-hint { margin: 10px 0 0; }
+.recipe-section + .recipe-section { margin-top: 18px; }
+.recipe-section h3 { margin: 14px 0 8px; font-size: 1rem; }
+.recipe-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.recipe-meta { color: var(--muted); font-size: .82rem; }
+.recipe-body h4 { margin: 4px 0 4px; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.recipe-body h4 + ul, .recipe-body h4 + ol { margin: 0 0 10px; padding-left: 20px; font-size: .92rem; }
+.recipe-body li { margin-bottom: 4px; max-width: 62ch; }
+.recipe-body li::marker { color: var(--accent); }
+.recipe-tip { margin: 6px 0 0; font-size: .88rem; max-width: 62ch; }
+/* Only for printing: every recipe, open (see recipesDocument) */
+@media screen { .recipes-print-doc { display: none; } }
 
 /* On the printed summary: cards in two columns */
 .pd-ref-cards { columns: 2 260px; column-gap: 24px; }

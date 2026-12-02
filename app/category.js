@@ -364,6 +364,7 @@ function renderCategory(page, wd) {
 
   // Food gets a rough calorie estimate.
   $('food-panel').hidden = page.slug !== 'food';
+  $('food-recipes-link').hidden = page.slug !== 'food';
   if (page.slug === 'food') renderFoodPanel(tier);
 
   renderSupplies(page);
