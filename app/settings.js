@@ -16,7 +16,24 @@ function tierDetail(t) {
     <strong>${escapeHtml(t.name)}</strong>
     <span class="tier-title">${escapeHtml(t.title)}</span>
     <span class="tier-mindset">${escapeHtml(t.mindset)}</span>
-    <span class="tier-goal">Savings goal ${tierGoalText(t)}</span>`;
+    <span class="tier-goal">Savings goal ${tierGoalText(t)}</span>
+    ${tierAmountsList(t)}`;
+}
+
+// What to keep at this tier for the household: in setup, the household
+// being set up; elsewhere, the saved one.
+function tierAmountsList(t) {
+  const h = setup?.household || state;
+  const amounts = tierAmounts(t, { people: h.adults + h.children, meds: h.meds, pets: h.pets }, CALORIES_PER_DAY);
+  return `
+    <div class="tier-amounts">
+      <h3>What to Keep</h3>
+      <p class="tier-amounts-for">For ${escapeHtml(householdText(h))}</p>
+      <ul>
+        ${amounts.map((a) => `
+          <li><span class="tier-amount-label">${escapeHtml(a.label)}</span><strong>${escapeHtml(a.amount)}</strong><span class="tier-amount-note">${escapeHtml(a.note)}</span></li>`).join('')}
+      </ul>
+    </div>`;
 }
 
 const tierIndex = (id) => Math.max(0, TIERS.findIndex((t) => t.id === id));

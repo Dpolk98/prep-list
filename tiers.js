@@ -249,3 +249,44 @@ const TIERS = [
     ],
   },
 ];
+
+// Rough amounts to keep for a tier, for the whole household, shown on the
+// Prep Duration card. `household` is { people, meds, pets }. Water follows
+// the tier's water goal (1 gallon per person per day); food follows the
+// tier's length, up to a year (Beyond counts one year, as the food goal does).
+// Toilet paper is a rough planning figure of 1 roll per person every 4 days.
+// Prescriptions stop at 90 days, the most most insurers fill at once.
+const TP_DAYS_PER_ROLL = 4;
+const RX_MAX_DAYS = 90;
+
+function tierAmounts(tier, household, caloriesPerDay = 2000) {
+  const people = Math.max(1, household.people || 1);
+  const days = tier.days ?? 365;
+  const n = (x) => Math.round(x).toLocaleString('en-US');
+  const plural = (x, one, many = `${one}s`) => `${n(x)} ${x === 1 ? one : many}`;
+  const water = tier.waterGoalDays * people;
+  const amounts = [
+    {
+      label: 'Water', amount: plural(water, 'gallon'),
+      note: `1 gallon per person per day for ${tier.waterGoalDays} days${days > tier.waterGoalDays ? ', then filter and purify more' : ''}`,
+    },
+    {
+      label: 'Food', amount: `${n(days * people * caloriesPerDay)} calories`,
+      note: `${n(caloriesPerDay)} per person per day for ${tier.days === null ? 'a year at a time' : plural(days, 'day')}`,
+    },
+    {
+      label: 'Toilet paper', amount: plural(Math.ceil((days * people) / TP_DAYS_PER_ROLL), 'roll'),
+      note: `About 1 roll per person every ${TP_DAYS_PER_ROLL} days`,
+    },
+  ];
+  if (household.meds) {
+    amounts.push({
+      label: 'Prescriptions', amount: plural(Math.min(days, RX_MAX_DAYS), 'day'),
+      note: days > RX_MAX_DAYS ? 'Most insurers fill up to 90 days at a time; refill as you go' : 'Ask your doctor or insurer about an early refill',
+    });
+  }
+  if (household.pets) {
+    amounts.push({ label: 'Pet food', amount: plural(days, 'day'), note: 'Plus any pet medications' });
+  }
+  return amounts;
+}

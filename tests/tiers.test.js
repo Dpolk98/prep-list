@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { TIERS, ITEM_TYPES, supplySections } = require('./load');
+const { TIERS, ITEM_TYPES, supplySections, tierAmounts } = require('./load');
 
 const upTo = (id) => TIERS.slice(0, TIERS.findIndex((t) => t.id === id) + 1);
 
@@ -50,4 +50,30 @@ test('at 6 Months the sections collapse and the tier comes first', () => {
   const sections = supplySections(upTo('six-months'), [], 'Water', []);
   assert.equal(sections[0].label, '6 Months · your tier');
   assert.ok(sections.every((s) => s.collapsible));
+});
+
+const tier = (id) => TIERS.find((t) => t.id === id);
+const amount = (list, label) => list.find((a) => a.label === label)?.amount;
+
+test('What to Keep scales water, food and toilet paper with the household', () => {
+  const week = tierAmounts(tier('week'), { people: 3 });
+  assert.equal(amount(week, 'Water'), '21 gallons');
+  assert.equal(amount(week, 'Food'), '42,000 calories');
+  assert.equal(amount(week, 'Toilet paper'), '6 rolls');
+});
+
+test('What to Keep caps water at 30 days and counts Beyond food as a year', () => {
+  const six = tierAmounts(tier('six-months'), { people: 2 });
+  assert.equal(amount(six, 'Water'), '60 gallons');
+  assert.match(six[0].note, /then filter and purify more/);
+  assert.equal(amount(six, 'Food'), '728,000 calories');
+  assert.equal(amount(tierAmounts(tier('beyond'), { people: 1 }), 'Food'), '730,000 calories');
+});
+
+test('prescriptions and pet food only show when the household needs them', () => {
+  assert.equal(amount(tierAmounts(tier('year'), { people: 1 }), 'Prescriptions'), undefined);
+  const withBoth = tierAmounts(tier('year'), { people: 1, meds: true, pets: true });
+  assert.equal(amount(withBoth, 'Prescriptions'), '90 days');
+  assert.equal(amount(withBoth, 'Pet food'), '365 days');
+  assert.equal(amount(tierAmounts(tier('month'), { people: 1, meds: true }), 'Prescriptions'), '30 days');
 });
