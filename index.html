@@ -359,9 +359,15 @@
       </section>
 
       <section class="card" data-settings="setup">
+        <h3 class="settings-subhead">First Time Setup</h3>
         <p class="settings-text">Go through the setup questions again: your prep duration, who’s in your household, and your Local Hazards. Your current answers are filled in, and nothing changes until you tap Finish.</p>
         <div class="data-tools">
           <button type="button" id="setup-again">Run setup again</button>
+        </div>
+        <h3 class="settings-subhead">Quick Tour</h3>
+        <p class="settings-text">A short walk-through of where the pages are, how to add your supplies, and how to keep an eye on them.</p>
+        <div class="data-tools">
+          <button type="button" id="tour-again">Take the quick tour</button>
         </div>
       </section>
     </div>
@@ -832,6 +838,31 @@
     </div>
   </dialog>
 
+  <!-- Offered once, right after first-time setup (see app/tour.js) -->
+  <dialog id="tour-offer-dialog" class="tour-offer-dialog" aria-labelledby="tour-offer-title">
+    <p class="setup-step">Setup Complete</p>
+    <h2 id="tour-offer-title">Want a Quick Tour?</h2>
+    <p class="settings-text">See where everything is, and how to add and keep track of your supplies. It takes about a minute.</p>
+    <p class="hint">You can take it later in Settings, under Setup.</p>
+    <div class="actions tour-offer-actions">
+      <button type="button" id="tour-offer-skip">No thanks</button>
+      <button type="button" class="primary" id="tour-offer-start">Show me around</button>
+    </div>
+  </dialog>
+
+  <!-- The quick tour: a card beside a spotlight on each part of the app (see app/tour.js) -->
+  <div id="tour-spot" class="tour-spot" aria-hidden="true" hidden></div>
+  <dialog id="tour-dialog" class="tour-dialog" aria-labelledby="tour-title" aria-describedby="tour-text">
+    <p class="setup-step" id="tour-count"></p>
+    <h2 id="tour-title" tabindex="-1"></h2>
+    <p class="settings-text" id="tour-text"></p>
+    <div class="actions tour-actions">
+      <button type="button" class="link-btn" id="tour-skip">Skip tour</button>
+      <button type="button" id="tour-back">Back</button>
+      <button type="button" class="primary" id="tour-next">Next</button>
+    </div>
+  </dialog>
+
   <!-- Shown once, right after first-time setup, in a browser tab only (see app/install.js) -->
   <dialog id="install-dialog" class="install-dialog" aria-labelledby="install-title">
     <h2 id="install-title">Install Prep Tracker</h2>
@@ -893,6 +924,7 @@
   <script src="app/contact.js"></script>
   <script src="app/update.js"></script>
   <script src="app/install.js"></script>
+  <script src="app/tour.js"></script>
   <script src="app/main.js"></script>
   <script src="scan.js"></script>
 </body>

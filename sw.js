@@ -55,6 +55,7 @@ const FILES = [
   'app/contact.js',
   'app/update.js',
   'app/install.js',
+  'app/tour.js',
   'app/main.js',
   'barcode.js',
   'scan.js',
