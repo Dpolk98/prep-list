@@ -72,6 +72,7 @@ const SETTINGS_PAGES = [
   { section: 'low-power', group: 3, name: 'Low-Battery Mode', icon: 'battery' },
   { section: 'setup', group: 4, name: 'Setup', icon: 'refresh' },
   { section: 'about', group: 4, name: 'About the App', icon: 'info' },
+  { section: 'contact', group: 5, name: 'Contact the Developer', icon: 'mail' },
   { section: 'support', group: 5, name: 'Support the App', icon: 'heart' },
 ].map((p) => ({ ...p, slug: `settings/${p.section}`, parent: 'settings', blurb: '' }));
 

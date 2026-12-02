@@ -310,6 +310,41 @@
         </div>
       </section>
 
+      <section class="card" data-settings="contact">
+        <div id="contact-box">
+          <p class="hint settings-hint">Send a question, comment, or concern straight to the developer. Your message goes by email without showing anyone’s address. If you’d like an answer, add your email below; the developer’s address is only shown to you if they reply.</p>
+          <form id="contact-form" class="contact-form" novalidate>
+            <label>What it’s about
+              <select id="contact-topic">
+                <option>Question</option>
+                <option>Comment</option>
+                <option>Concern</option>
+              </select>
+            </label>
+            <label>Message
+              <textarea id="contact-message" rows="6" maxlength="4000" required placeholder="Type your message here"></textarea>
+            </label>
+            <label><span>Your email <span class="optional">(optional, only for a reply)</span></span>
+              <input id="contact-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com">
+            </label>
+            <!-- Left blank by people; filled in by spam bots (Web3Forms honeypot). -->
+            <input type="checkbox" name="botcheck" id="contact-botcheck" class="contact-trap" tabindex="-1" aria-hidden="true">
+            <p class="hint contact-privacy">Only what you type here is sent. Nothing from your inventory or settings is included.</p>
+            <p class="contact-status" id="contact-status" role="status" aria-live="polite" hidden></p>
+            <div class="data-tools">
+              <button type="submit" class="primary" id="contact-send">Send message</button>
+            </div>
+          </form>
+          <div class="contact-sent" id="contact-sent" hidden>
+            <h3>Message Sent</h3>
+            <p class="settings-text" id="contact-sent-text"></p>
+            <div class="data-tools">
+              <button type="button" id="contact-another">Send another message</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="card" data-settings="support">
         <p class="settings-text">If you find Prep Tracker useful and would like to support it, you can <a id="settings-tip-link" href="https://ko-fi.com/DanielPolk" target="_blank" rel="noopener">leave a tip on Ko-fi</a>. It’s completely optional.</p>
         <div class="data-tools">
@@ -837,6 +872,7 @@
   <script src="app/backup.js"></script>
   <script src="app/welcome.js"></script>
   <script src="app/tip.js"></script>
+  <script src="app/contact.js"></script>
   <script src="app/update.js"></script>
   <script src="app/install.js"></script>
   <script src="app/main.js"></script>

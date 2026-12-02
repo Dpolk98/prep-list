@@ -50,6 +50,7 @@ const FILES = [
   'app/backup.js',
   'app/welcome.js',
   'app/tip.js',
+  'app/contact.js',
   'app/update.js',
   'app/install.js',
   'app/main.js',
