@@ -55,6 +55,7 @@ function renderRecipes() {
   $('recipes-list').innerHTML = currentRecipeSections().map(({ tier: t, recipes }) => `
     <details class="recipe-section"${t.id === tier.id ? ' open' : ''}>
       <summary><h3>${escapeHtml(recipeSectionLabel(t, t.id === tier.id))}</h3><span class="recipe-count">${recipes.length} recipes</span></summary>
+      <div class="group-tools recipe-tools"><button type="button" class="link-btn recipe-toggle">Expand all</button></div>
       ${recipes.map((r) => `
         <details class="card ref-card recipe-card" id="recipe-${r.id}">
           <summary>
@@ -69,19 +70,23 @@ function renderRecipes() {
   updateRecipesToggle();
 }
 
-// Expand all / Collapse all works on the recipes. Expanding also opens every
-// tier's section so they can be seen; collapsing leaves the sections as they are.
-const recipeCards = () => [...$('recipes-list').querySelectorAll('.recipe-card')];
+// Each tier's section has its own Expand all / Collapse all, for the recipes
+// in that tier only. Opening or closing the tier's section is left to its heading.
+const sectionCards = (section) => [...section.querySelectorAll('.recipe-card')];
 
 function updateRecipesToggle() {
-  // With any recipe open the button collapses them all; otherwise it expands.
-  $('recipes-toggle').textContent = recipeCards().some(isDetailsOpen) ? 'Collapse all' : 'Expand all';
+  for (const section of $('recipes-list').querySelectorAll('.recipe-section')) {
+    // With any recipe open the button collapses them all; otherwise it expands.
+    section.querySelector('.recipe-toggle').textContent = sectionCards(section).some(isDetailsOpen) ? 'Collapse all' : 'Expand all';
+  }
 }
 
-$('recipes-toggle').addEventListener('click', () => {
-  const open = !recipeCards().some(isDetailsOpen);
-  if (open) $('recipes-list').querySelectorAll('.recipe-section').forEach((d) => setDetailsOpen(d, true));
-  recipeCards().forEach((d) => setDetailsOpen(d, open));
+$('recipes-list').addEventListener('click', (e) => {
+  const btn = e.target.closest('.recipe-toggle');
+  if (!btn) return;
+  const cards = sectionCards(btn.closest('.recipe-section'));
+  const open = !cards.some(isDetailsOpen);
+  cards.forEach((d) => setDetailsOpen(d, open));
   updateRecipesToggle();
 });
 $('recipes-list').addEventListener('toggle', updateRecipesToggle, true);
