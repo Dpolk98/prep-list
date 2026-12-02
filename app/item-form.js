@@ -130,8 +130,13 @@ function setTypeValue(id) {
 // Tells the user what expiration date the chosen type implies.
 function updateExpiresHint() {
   const hint = $('expires-hint');
-  if ($('expires').value) {
-    hint.textContent = '';
+  animateSize(hint, () => setExpiresHint(hint));
+}
+
+function setExpiresHint(hint) {
+  const typed = $('expires').value;
+  if (typed) {
+    hint.innerHTML = `Saved as <strong>${formatLongDate(firstOfMonth(typed))}</strong>, the 1st of the month, to be safe.`;
     return;
   }
   const est = currentEstimate();
@@ -158,6 +163,18 @@ function onFormInput(e) {
 for (const id of ['name', 'type', 'expires']) {
   $(id).addEventListener('input', onFormInput);
 }
+
+// A typed or picked expiration date moves to the 1st of its month. This waits
+// until the user leaves the field, so it never fights them mid-typing.
+function snapExpiresToFirst() {
+  const input = $('expires');
+  const snapped = firstOfMonth(input.value);
+  if (snapped !== input.value) input.value = snapped;
+}
+$('expires').addEventListener('blur', snapExpiresToFirst);
+$('expires').addEventListener('change', () => {
+  if (document.activeElement !== $('expires')) snapExpiresToFirst();
+});
 
 // ---------- Scanned details (see scan.js) ----------
 // After a barcode scan fills in the form, its barcode and label figures wait
@@ -308,7 +325,7 @@ $('item-form').addEventListener('submit', (e) => {
     type: $('type').value,
     quantity: Number($('quantity').value) || 0,
     unit: unitValue(),
-    expires: $('expires').value,
+    expires: firstOfMonth($('expires').value),
     location: $('location').value.trim(),
     notes: $('notes').value.trim(),
   };

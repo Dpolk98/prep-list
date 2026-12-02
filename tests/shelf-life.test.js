@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  ITEM_TYPES, TYPE_RULES, typesFor, findType, guessType, addToDate, toIsoDate, describeShelfLife, estimateExpiry,
+  ITEM_TYPES, TYPE_RULES, typesFor, findType, guessType, addToDate, toIsoDate, describeShelfLife, estimateExpiry, firstOfMonth,
 } = require('./load.js');
 
 test('every type has a unique id within its category and a shelf life or none', () => {
@@ -100,4 +100,13 @@ test('estimateExpiry for types that do not expire, and unknown types', () => {
   assert.deepEqual({ ...estimateExpiry({ category: 'Food', type: 'staples-none' }) },
     { none: true, label: 'Salt, sugar, honey, and vinegar' });
   assert.equal(estimateExpiry({ category: 'Food', type: 'nope' }), null);
+});
+
+test('firstOfMonth moves an entered expiration date to the 1st of its month', () => {
+  assert.equal(firstOfMonth('2027-03-17'), '2027-03-01');
+  assert.equal(firstOfMonth('2027-12-31'), '2027-12-01');
+  assert.equal(firstOfMonth('2027-03-01'), '2027-03-01');
+  assert.equal(firstOfMonth(''), '');
+  assert.equal(firstOfMonth(undefined), undefined);
+  assert.equal(firstOfMonth('soon'), 'soon');
 });
