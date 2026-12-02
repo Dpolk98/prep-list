@@ -70,7 +70,7 @@ const TOUR_STEPS = [
   {
     slug: 'food', targets: () => [$('form-title'), $('scan-row')],
     title: 'Add an Item',
-    text: () => 'Every prep page has this at the bottom. Enter the name, quantity, expiration date, and where it’s kept. On the Food page you can also scan a barcode to fill in the details.',
+    text: () => 'Enter the name, quantity, expiration date, and where it’s kept. On the Food page you can also scan a barcode to fill in the details.',
   },
   {
     slug: 'food', targets: () => [$('inventory-card').querySelector('.list-head')],
