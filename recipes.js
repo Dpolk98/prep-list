@@ -1,9 +1,9 @@
 // Pantry recipes, shown on the Pantry Recipes page and in its download.
-// Simple meals made from the food on the What to Buy lists (tiers.js), so
+// Simple meals made from the food on the Suggestions lists (tiers.js), so
 // each one uses things a household at that tier is likely to have stored.
 //
 // Each recipe: { id, tier, name, serves, time, cook, ingredients, steps, tip? }
-// tier:        the lowest tier whose What to Buy lists (with the tiers below
+// tier:        the lowest tier whose Suggestions lists (with the tiers below
 //              it) cover the main ingredients. The page shows the recipes
 //              for the chosen tier and every tier below it.
 // cook:        'none' (no heat needed) or 'stove' (a camp stove, grill, or
@@ -556,7 +556,7 @@ const RECIPES = [
 ];
 
 // The recipes for a tier: its own and every tier's below it, grouped by
-// tier with the chosen tier first (like the What to Buy lists).
+// tier with the chosen tier first (like the Suggestions lists).
 function recipeSections(tiers) {
   return [...tiers].reverse()
     .map((tier) => ({ tier, recipes: RECIPES.filter((r) => r.tier === tier.id) }))

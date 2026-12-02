@@ -313,7 +313,7 @@ const SETUP_STEPS = [
   },
   {
     title: 'Local Hazards',
-    hint: 'Choose any that apply where you live. Each one adds a few suggestions to the What to Buy lists. It’s fine to leave these blank, and you can change them any time in Settings.',
+    hint: 'Choose any that apply where you live. Each one adds a few items to Suggestions. It’s fine to leave these blank, and you can change them any time in Settings.',
   },
   {
     title: 'Your Savings Goal',

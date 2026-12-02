@@ -152,7 +152,7 @@ function renderReview() {
     covered && (covered === CATEGORIES.length
       ? `Every one of your <strong>${CATEGORIES.length} categories</strong> has supplies in it.`
       : `<strong>${covered} of ${CATEGORIES.length}</strong> categories have supplies in them.`),
-    have && `<strong>${plural(have, 'item')}</strong> in your inventory came straight from the What to Buy suggestions.`,
+    have && `<strong>${plural(have, 'item')}</strong> in your inventory came straight from Suggestions.`,
     movedUp && `You moved up from the ${escapeHtml(TIERS.find((t) => t.id === earliestTier).name)} tier to ${escapeHtml(tier.name)}.`,
     state.items.length && !state.items.some((i) => statusOf(i) === 'expired') && 'Nothing in your inventory has expired.',
   ].filter(Boolean);

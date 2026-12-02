@@ -3,7 +3,7 @@
 // The date an item was added, used as the starting point for shelf-life
 // estimates. For a new item that's today; when editing, it's the original date.
 let editingAddedDate = null;
-// The What to buy suggestion whose Add button opened the form, if any.
+// The Suggestions item whose Add button opened the form, if any.
 let addingSupply = null;
 
 function formatLongDate(iso) {
@@ -167,7 +167,7 @@ let pendingScan = null;
 // On every category page, adding starts folded: on Food, two buttons, Scan
 // a barcode and Enter manually; elsewhere (no scanner), one Add an item
 // button. The form itself stays folded away until it's needed: one of those
-// is tapped, an item is being edited, or a What to buy suggestion is added.
+// is tapped, an item is being edited, or a Suggestions item is added.
 let manualOpen = false;
 
 const formFolds = () => CATEGORIES.includes(currentPage().cat) && !$('item-id').value;
