@@ -299,6 +299,13 @@ function describeShelfLife({ months, days }) {
   return `${months} month${months === 1 ? '' : 's'}`;
 }
 
+// A date the user enters as an expiration date is moved to the 1st of its
+// month, so the item counts as expiring at the earliest point it could.
+// Anything that isn't a 'YYYY-MM-DD' date comes back unchanged.
+function firstOfMonth(iso) {
+  return typeof iso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso.slice(0, 8)}01` : iso;
+}
+
 // Estimated expiration for an item of a given type. Returns one of:
 //   { date: 'YYYY-MM-DD', label, life }  an estimated expiration
 //   { none: true, label }                this type normally doesn't expire
