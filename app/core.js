@@ -56,6 +56,9 @@ const WELCOME_PAGE = { slug: 'welcome', name: 'Welcome', icon: 'info', blurb: 'A
 
 // The Year in review: celebrated on the Overview once a year, and opened any
 // time from Settings (not in the menu).
+// Pantry Recipes isn't in the menu: it opens from the bottom of Food and of
+// Quick Reference (see app/recipes.js).
+const RECIPES_PAGE = { slug: 'recipes', name: 'Pantry Recipes', icon: 'utensils', blurb: 'Simple meals made from the staples you keep stored.' };
 const REVIEW_PAGE = { slug: 'review', name: 'Year in Review', icon: 'sparkles', blurb: 'A look back at how your supplies and savings have grown.' };
 
 // Settings is a short list of titles, each opening its own page with a back
@@ -94,7 +97,7 @@ const OTHER_UNIT = '__other__';
 function currentPage() {
   const slug = location.hash.replace(/^#\/?/, '');
   return PAGES.find((p) => p.slug === slug) || STATUS_PAGES.find((p) => p.slug === slug)
-    || [WELCOME_PAGE, REVIEW_PAGE, ...SETTINGS_PAGES].find((p) => p.slug === slug) || PAGES[0];
+    || [WELCOME_PAGE, REVIEW_PAGE, RECIPES_PAGE, ...SETTINGS_PAGES].find((p) => p.slug === slug) || PAGES[0];
 }
 
 // ---------- State ----------
