@@ -1752,6 +1752,7 @@ div.grab-body { cursor: default; }
 .fund .invest-private { margin-bottom: 8px; }
 .invest-ranges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .settings-subhead { margin: 16px 0 6px; font-size: 1rem; }
+.card > .settings-subhead:first-child { margin-top: 0; }
 #settings-invest-goal { margin-top: 12px; }
 @media (max-width: 560px) { .invest-ranges { grid-template-columns: 1fr; } }
 
