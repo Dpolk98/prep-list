@@ -10,9 +10,9 @@
 // settings, or backups.
 
 // The Web3Forms access key for the developer's inbox. Web3Forms says this key
-// is safe to publish. While it's empty, Contact the Developer is left out of
+// is safe to publish. If it's ever emptied, Contact the Developer is left out of
 // the Settings list.
-const CONTACT_ACCESS_KEY = '';
+const CONTACT_ACCESS_KEY = '4c737837-4167-46e4-b019-4e87e8c35513';
 const CONTACT_ENDPOINT = 'https://api.web3forms.com/submit';
 const CONTACT_MAX_LENGTH = 4000;
 const CONTACT_OFFLINE_TEXT = 'You’re offline. Your message stays here, so you can send it once you’re back online.';
