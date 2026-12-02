@@ -1164,7 +1164,21 @@ body.low-power *, body.low-power *::before, body.low-power *::after { animation:
 .recipes-link small { display: block; color: var(--muted); font-size: .82rem; margin-top: 1px; }
 .recipes-intro .settings-text { margin: 0; }
 .recipe-section + .recipe-section { margin-top: 18px; }
-.recipe-section h3 { margin: 14px 0 8px; font-size: 1rem; }
+/* Each tier's heading opens and closes its recipes (animated by app/motion.js) */
+.recipe-section > summary {
+  display: flex; align-items: center; gap: 10px;
+  margin: 14px 0 8px; cursor: pointer; list-style: none;
+}
+.recipe-section > summary::-webkit-details-marker { display: none; }
+.recipe-section > summary::after {
+  content: ''; width: 8px; height: 8px; margin: 0 9px 0 4px; flex-shrink: 0;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg); transition: transform calc(var(--motion-ms) * 1ms) var(--motion-ease-close);
+}
+.recipe-section[open]:not(.is-closing) > summary::after { transform: translateY(3px) rotate(-135deg); }
+.recipe-section > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.recipe-section h3 { margin: 0; font-size: 1rem; }
+.recipe-count { margin-left: auto; color: var(--muted); font-size: .82rem; }
 .recipe-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .recipe-meta { color: var(--muted); font-size: .82rem; }
 .recipe-body h4 { margin: 4px 0 4px; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
