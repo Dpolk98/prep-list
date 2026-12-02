@@ -128,6 +128,37 @@ const TIERS = [
     ],
   },
   {
+    id: 'six-months',
+    name: '6 Months',
+    days: 182,
+    title: 'Prolonged Disruption',
+    mindset:
+      'A long job loss, a slow recovery after a disaster, or shortages that last a season. ' +
+      'Build deeper stores of staples and medicine, filter water at volume, and keep the household running on a tight budget.',
+    waterGoalDays: 30,
+    savingsNote: 'Covers half a year of essentials, about how long a job search or a regional recovery can take.',
+    supplies: [
+      { cat: 'Water', name: 'Gravity water filter', note: 'Filters gallons a day with no pumping' },
+      { cat: 'Water', name: 'Water storage tank', note: '55-gallon drum or larger, with a siphon pump' },
+
+      { cat: 'Food', name: 'Bulk staples in mylar bags', types: ['bulk-lt'], note: 'Wheat, rice, and beans, with oxygen absorbers' },
+      { cat: 'Food', name: 'Food-grade buckets with gamma lids', note: 'Pest-proof and easy to open' },
+
+      { cat: 'Medical and First Aid', name: '90-day prescription supply', types: ['rx'], needs: 'meds', note: 'Many insurers allow 90-day fills by mail' },
+      { cat: 'Medical and First Aid', name: 'Multivitamins', types: ['vitamins'], note: 'Fill gaps in a diet of stored food' },
+      { cat: 'Medical and First Aid', name: 'Dental first aid kit', note: 'Temporary fillings and pain relief' },
+      { cat: 'Medical and First Aid', name: 'Bulk OTC medicines', note: 'Pain relievers, antihistamines, antidiarrheals' },
+
+      { cat: 'Toiletries and Hygiene', name: 'Six months of toiletries', note: 'Toothpaste, deodorant, shampoo, razors' },
+
+      { cat: 'Light and Power', name: 'Rechargeable batteries and solar charger', note: 'Replaces disposable batteries' },
+
+      { cat: 'Plans and Skills', name: 'Budget and debt plan', note: 'Know which bills to pay first if income stops' },
+
+      { cat: 'Other', name: 'Six months of pet food', types: ['pet-food'], needs: 'pets', note: 'Rotate it; dry food keeps about a year' },
+    ],
+  },
+  {
     id: 'year',
     name: '1 Year',
     days: 365,
@@ -140,12 +171,9 @@ const TIERS = [
     savingsNote: 'Protects against a long job loss or a prolonged economic downturn.',
     supplies: [
       { cat: 'Water', name: 'Rain barrels with first-flush diverter', note: 'Collect water from your roof (check local rules)' },
-      { cat: 'Water', name: 'Gravity water filter', note: 'Filters gallons a day with no pumping' },
       { cat: 'Water', name: 'Spare filter elements', note: 'Enough for a year of daily use' },
       { cat: 'Water', name: 'Water test strips', note: 'Check collected water before treating it' },
 
-      { cat: 'Food', name: 'Bulk staples in mylar bags', types: ['bulk-lt'], note: 'Wheat, rice, and beans, with oxygen absorbers' },
-      { cat: 'Food', name: 'Food-grade buckets with gamma lids', note: 'Pest-proof and easy to open' },
       { cat: 'Food', name: 'Freeze-dried food (#10 cans)', types: ['freeze-dried'], note: 'Lasts 25 years; good for variety' },
       { cat: 'Food', name: 'Heirloom seeds', types: ['garden-seeds'], note: 'Non-hybrid, so you can save seed each year' },
       { cat: 'Food', name: 'Pressure canner and jars', note: 'Preserve what you grow' },
@@ -154,9 +182,7 @@ const TIERS = [
       { cat: 'Food', name: 'Bulk cooking fuel', note: 'Refillable propane tanks, plus charcoal for a grill' },
 
       { cat: 'Medical and First Aid', name: 'Trauma kit', note: 'Tourniquet, pressure bandage, chest seal' },
-      { cat: 'Medical and First Aid', name: 'Dental first aid kit', note: 'Temporary fillings and pain relief' },
       { cat: 'Medical and First Aid', name: 'Medical reference book', note: 'For when a doctor isn’t available' },
-      { cat: 'Medical and First Aid', name: 'Bulk OTC medicines', note: 'Pain relievers, antihistamines, antidiarrheals' },
 
       { cat: 'Toiletries and Hygiene', name: 'Bulk soap and shampoo', note: 'A year’s worth; bar soap stores longest' },
       { cat: 'Toiletries and Hygiene', name: 'Composting toilet supplies', note: 'Long-term sanitation without plumbing' },
@@ -166,7 +192,6 @@ const TIERS = [
       { cat: 'Light and Power', name: 'Solar panels', note: 'Sized for your essential loads' },
       { cat: 'Light and Power', name: 'Deep-cycle battery bank', note: 'Stores solar power for the night' },
       { cat: 'Light and Power', name: 'Charge controller and inverter', note: 'Connects panels, batteries, and appliances' },
-      { cat: 'Light and Power', name: 'Rechargeable batteries and solar charger', note: 'Replaces disposable batteries' },
 
       { cat: 'Documents', name: 'Reference library', note: 'Gardening, repair, food preservation guides' },
       { cat: 'Documents', name: 'Property and ownership records', note: 'Deeds, titles, and insurance policies' },

@@ -6,19 +6,22 @@ A small web app for tracking emergency supplies: food, water, toiletries, first 
 
 When a browser has no saved data, a welcome popup asks whether you're new or have used the app before.
 
-- **New**: opens the **Welcome** guide, a quick tour of what the app does with a clear reminder to export a backup regularly (your data lives only in that browser). **Get started** then opens a short, four-step setup: how long you're preparing for (tapping a tier moves straight on), who you're preparing for (adults and children, each with − and + buttons, plus checkboxes for whether any of the children are infants (shown once there are children), whether anyone needs prescription or special medications and whether you have pets), your Local Hazards (optional), and your age and income ranges for the investment goal (optional). A progress bar shows the step, **Back** returns to the one before, and nothing is saved until **Finish**, so setup simply starts again if the app is closed partway through. **Run setup again**, at the bottom of the Settings page, goes through the same four steps with your current answers filled in; it can be cancelled (step 1's **Cancel**, or Escape), and nothing changes until **Finish**.
+- **New**: opens the **Welcome** guide, a quick tour of what the app does with a clear reminder to export a backup regularly (your data lives only in that browser). **Get started** then opens a short, four-step setup: how long you're preparing for (a slider with a stop for each tier), who you're preparing for (adults and children, each with − and + buttons, plus checkboxes for whether any of the children are infants (shown once there are children), whether anyone needs prescription or special medications and whether you have pets), your Local Hazards (optional), and your age and income ranges for the investment goal (optional). A progress bar shows the step, **Back** returns to the one before, and nothing is saved until **Finish**, so setup simply starts again if the app is closed partway through. **Run setup again**, at the bottom of the Settings page, goes through the same four steps with your current answers filled in; it can be cancelled (step 1's **Cancel**, or Escape), and nothing changes until **Finish**.
 - **Returning**: offers to import a backup right away, or to start fresh.
 
 The guide can be read again from the About section on the Settings page.
 
 ## Prep tiers
 
-On first use, setup asks how long you're preparing for, who's in your household (adults, children, special medications, pets), your Local Hazards, and (optionally) your age and income ranges for the investment goal. You can change it any time on the **Settings** page.
+On first use, setup asks how long you're preparing for, who's in your household (adults, children, special medications, pets), your Local Hazards, and (optionally) your age and income ranges for the investment goal. You can change it any time on the **Settings** page; the tier is under **Settings → Prep Duration**.
+
+The tier is chosen with a slider, in setup and under Prep Duration: one stop per tier, evenly spaced rather than to scale, with each tier's name under its stop (tapping a name jumps there). A card under the slider describes the chosen tier and its savings goal, and resizes with the theme's animation as you slide. Settings saves as you slide. Arrow keys move one tier at a time, and screen readers announce the tier's name.
 
 | Tier | Focus | Emergency cash goal ($500/week) |
 | --- | --- | --- |
 | 1 Week | Shelter in place: stored supplies that need no power or running water | $500 |
 | 1 Month | Extended disruption: cook without power, purify water, handle sanitation | $2,143 |
+| 6 Months | Prolonged disruption: bulk staples and medicine, high-volume water filtering, a tight budget | $13,000 |
 | 1 Year | Long-term self-reliance: renewable water, bulk staples, generated power, skills | $26,071 |
 | Beyond | Sustainable living: production, skills, and community | $500/week × years you choose |
 
