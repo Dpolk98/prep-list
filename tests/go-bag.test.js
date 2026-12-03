@@ -1,6 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { HAZARDS, GO_BAG, GO_BAG_HAZARDS, GO_BAG_LIMIT_L, GO_BAG_SIZES_L, goBagSections, goBagTotals, goBagSize, goBagVolume, bagLiters, normalizeGoBag, goBagItem, inventoryInBag } = require('./load');
+const { HAZARDS, GO_BAG, GO_BAG_HAZARDS, GO_BAG_LIMIT_L, GO_BAG_SIZES_L, goBagSections, goBagTotals, goBagSize, goBagVolume, bagLiters, normalizeGoBag, goBagItem, inventoryInBag, goBagItemGroups } = require('./load');
+
+// A bag item of a suggestion's type.
+const item = (name, quantity = 1) => ({ name, type: name, quantity });
 
 const allGear = () => [...GO_BAG.flatMap((s) => s.gear), ...Object.values(GO_BAG_HAZARDS).flat()];
 
@@ -46,38 +49,82 @@ test('a name shared by two hazards is listed once', () => {
 test('only the first section with something to pack starts open', () => {
   const sections = goBagSections([], []);
   assert.deepEqual(sections.map((s) => s.open), sections.map((_, i) => i === 0));
-  const packed = sections[0].entries.map((e) => e.gear.name);
+  const packed = sections[0].entries.map((e) => item(e.gear.name, e.need));
   const next = goBagSections([], packed);
   assert.equal(next[0].open, false);
   assert.equal(next[0].packedCount, next[0].entries.length);
   assert.equal(next[1].open, true);
 });
 
-test('packed totals count only packed gear, and outside gear takes no space', () => {
+test('totals count what is in the bag, and outside gear takes no space', () => {
   const water = GO_BAG.find((s) => s.id === 'water').gear;
-  const t = goBagTotals(goBagSections([], [water[0].name]));
+  const bottles = [item(water[0].name, 2)];
+  const t = goBagTotals(goBagSections([], bottles), bottles);
   assert.equal(t.packedCount, 1);
-  assert.equal(t.packedLiters, water[0].liters);
-  assert.equal(t.packedLb, water[0].lb);
+  assert.ok(Math.abs(t.packedLiters - water[0].liters) < 1e-9);
+  assert.ok(Math.abs(t.packedLb - water[0].lb) < 1e-9);
   const tornado = HAZARDS.find((h) => h.id === 'tornado');
   const helmet = GO_BAG_HAZARDS.tornado.find((g) => g.outside);
-  const withHelmet = goBagTotals(goBagSections([tornado], [helmet.name]));
+  const withHelmet = goBagTotals(goBagSections([tornado], [item(helmet.name)]), [item(helmet.name)]);
   assert.equal(withHelmet.packedLiters, 0);
   assert.equal(withHelmet.packedLb, helmet.lb);
 });
 
-test('the bag is separate from the inventory', () => {
+test('the bag’s suggestions are its own list, not the Preps pages’', () => {
   for (const g of allGear()) assert.equal(g.cat, undefined, g.name);
   const entry = goBagSections([], []).flatMap((s) => s.entries).find((e) => e.gear.name === 'Whistle');
-  assert.equal(entry.packed, false);
-  assert.equal('have' in entry, false);
+  assert.equal(entry.have, false);
+});
+
+test('a suggestion that calls for two is only in the bag with two', () => {
+  const name = 'Two 1-liter water bottles, filled';
+  const entry = (list) => goBagSections([], list).flatMap((s) => s.entries).find((e) => e.gear.name === name);
+  assert.equal(entry([item(name, 1)]).have, false);
+  assert.equal(entry([item(name, 1)]).count, 1);
+  assert.equal(entry([item(name, 1), { name: 'My old Nalgene', type: name, quantity: 1 }]).have, true);
+  // Used up (quantity 0) counts for nothing, as on the Preps pages.
+  assert.equal(entry([item(name, 0)]).count, 0);
+  // Half the bottles: half their space is still in the plan.
+  const full = goBagTotals(goBagSections([], []), []);
+  const half = goBagTotals(goBagSections([], [item(name, 1)]), [item(name, 1)]);
+  assert.ok(Math.abs(half.liters - full.liters) < 1e-9);
+  assert.ok(Math.abs(half.packedLiters - 2.3 / 2) < 1e-9);
+});
+
+test('items count toward a suggestion by type, or by the same name', () => {
+  const have = (list, name, inv = []) => goBagSections([], list, 'both', inv).flatMap((s) => s.entries).find((e) => e.gear.name === name).have;
+  assert.equal(have([{ name: 'Leatherman', type: 'Multi-tool or knife', quantity: 1 }], 'Multi-tool or knife'), true);
+  assert.equal(have([{ name: 'whistle', type: 'cat:light', quantity: 1 }], 'Whistle'), true);
+  assert.equal(have([{ name: 'Flashlight', type: 'cat:light', quantity: 1 }], 'Headlamp and spare batteries'), false);
+  // Preps items kept in the bag count by name.
+  assert.equal(have([], 'Whistle', [{ name: 'Whistle', category: 'Other', quantity: 1 }]), true);
+});
+
+test('bag items group by the Suggestions section of their type, then category, then Other', () => {
+  const winter = HAZARDS.find((h) => h.id === 'winter');
+  const sections = goBagSections([winter], []);
+  const groups = goBagItemGroups(sections, [
+    item('Hand warmers'),
+    item('Whistle'),
+    { name: 'Spare charger', type: 'cat:light', quantity: 1 },
+    { name: 'Deck of cards', type: 'cat:other', quantity: 1 },
+  ], [{ name: 'Granola bars', category: 'Food', quantity: 6 }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(groups.map((g) => [g.id, g.entries.map((e) => e.item.name)]))), [
+    ['hazard-winter', ['Hand warmers']],
+    ['food', ['Granola bars']],
+    ['light', ['Whistle', 'Spare charger']],
+    ['other', ['Deck of cards']],
+  ]);
+  assert.equal(groups[1].entries[0].prep, true);
+  // Without the hazard, its gear goes to Other.
+  assert.equal(goBagItemGroups(goBagSections([], []), [item('Hand warmers')])[0].id, 'other');
 });
 
 test('saved data always has at least one bag, with only names still on the list', () => {
   assert.equal(JSON.stringify(normalizeGoBag(undefined)),
-    '{"bags":[{"id":"bag-1","name":"My go-bag","type":"both","location":"","volume":null,"packed":[],"items":[]}],"current":"bag-1","asked":false}');
+    '{"bags":[{"id":"bag-1","name":"My go-bag","type":"both","location":"","volume":null,"items":[]}],"current":"bag-1","asked":false}');
   const g = normalizeGoBag({ bags: [{ id: 'a', name: '  Work  ', type: 'home', location: 'Desk', packed: ['Whistle', 'Whistle', 'Gone', 3] }] });
-  assert.equal(JSON.stringify(g.bags[0]), '{"id":"a","name":"Work","type":"home","location":"Desk","volume":null,"packed":["Whistle"],"items":[]}');
+  assert.equal(JSON.stringify(g.bags[0]), '{"id":"a","name":"Work","type":"home","location":"Desk","volume":null,"items":[{"id":"packed-1","name":"Whistle","type":"Whistle","quantity":1,"liters":null,"lb":null,"note":""}]}');
   assert.equal(normalizeGoBag({ asked: true }).asked, true);
   assert.equal(normalizeGoBag({ asked: 'yes' }).asked, false);
 });
@@ -107,14 +154,14 @@ test('the bag size follows the list, and never goes past 30 L', () => {
   assert.ok(goBagSize(goBagTotals(goBagSections([], [], 'out')).liters) < goBagSize(goBagTotals(goBagSections(HAZARDS, [], 'both')).liters));
 });
 
-test('each bag keeps its own packed list', () => {
+test('each bag keeps its own items', () => {
   const g = normalizeGoBag({ bags: [
     { id: 'w', name: 'Work', type: 'home', packed: ['Whistle'] },
     { id: 'h', name: 'Hall closet', type: 'out', packed: ['Water filter', 'Gone'] },
     { id: 'c', name: 'Car', type: 'out' },
   ], current: 'h' });
   assert.equal(g.current, 'h');
-  const counts = g.bags.map((b) => goBagTotals(goBagSections([], b.packed, b.type)).packedCount);
+  const counts = g.bags.map((b) => goBagTotals(goBagSections([], b.items, b.type)).packedCount);
   assert.deepEqual(counts, [1, 1, 0]);
 });
 
@@ -122,7 +169,7 @@ test('a single packed list from before named bags becomes one Both bag', () => {
   const g = normalizeGoBag({ packed: ['Whistle', 'Hand warmers'] });
   assert.equal(g.bags.length, 1);
   assert.equal(g.bags[0].type, 'both');
-  assert.equal(JSON.stringify(g.bags[0].packed), '["Whistle","Hand warmers"]');
+  assert.deepEqual([...g.bags[0].items.map((i) => i.type)], ['Whistle', 'Hand warmers']);
 });
 
 test('bags get unique ids, names, and types, and a missing current bag falls back to the first', () => {
@@ -149,36 +196,42 @@ test('a bag’s own volume replaces the recommended size; blank keeps it', () =>
   assert.equal(normalizeGoBag({ bags: [{ id: 'a', volume: -3 }] }).bags[0].volume, null);
 });
 
-test('a bag’s own items are kept, cleaned, and count toward its totals', () => {
+test('a bag’s own items are kept and cleaned, with a type and quantity', () => {
   const g = normalizeGoBag({ bags: [{ id: 'a', packed: ['Whistle'], items: [
     { id: 'i1', name: '  Spare glasses ', liters: '0.4', lb: 0.2, note: 'Old pair' },
-    { id: 'i1', name: 'Deck of cards', liters: '', lb: -1 },
+    { id: 'i1', name: 'Deck of cards', liters: '', lb: -1, type: 'nonsense', quantity: '3' },
+    { name: 'Leatherman', type: 'Multi-tool or knife', quantity: -2 },
     { name: '   ' },
     null,
     'junk',
   ] }] });
-  const items = g.bags[0].items;
-  assert.equal(JSON.stringify(items), JSON.stringify([
-    { id: 'i1', name: 'Spare glasses', liters: 0.4, lb: 0.2, note: 'Old pair' },
-    { id: 'item-2', name: 'Deck of cards', liters: null, lb: null, note: '' },
+  assert.equal(JSON.stringify(g.bags[0].items), JSON.stringify([
+    { id: 'i1', name: 'Spare glasses', type: 'cat:other', quantity: 1, liters: 0.4, lb: 0.2, note: 'Old pair' },
+    { id: 'item-2', name: 'Deck of cards', type: 'cat:other', quantity: 3, liters: null, lb: null, note: '' },
+    { id: 'item-3', name: 'Leatherman', type: 'Multi-tool or knife', quantity: 1, liters: null, lb: null, note: '' },
+    { id: 'packed-1', name: 'Whistle', type: 'Whistle', quantity: 1, liters: null, lb: null, note: '' },
   ]));
-  const sections = goBagSections([], ['Whistle']);
-  const base = goBagTotals(sections);
-  const t = goBagTotals(sections, items);
-  assert.equal(t.count, base.count);
-  assert.equal(t.packedCount, base.packedCount);
-  assert.equal(t.ownCount, 2);
-  assert.ok(Math.abs(t.liters - base.liters - 0.4) < 1e-9);
-  assert.ok(Math.abs(t.packedLiters - base.packedLiters - 0.4) < 1e-9);
-  assert.ok(Math.abs(t.packedLb - base.packedLb - 0.2) < 1e-9);
+  // An item's own size and weight are for one of it.
+  const own = g.bags[0].items.slice(0, 1);
+  const t = goBagTotals(goBagSections([], own), own);
+  assert.ok(Math.abs(t.packedLiters - 0.4) < 1e-9);
+  assert.equal(t.itemCount, 1);
   assert.equal(goBagItem({ name: 'x'.repeat(99), liters: 500 }, 'z').name.length, 60);
   assert.equal(goBagItem({ name: 'Rope', liters: 500 }, 'z').liters, null);
+  // A name that is a suggestion gets that type.
+  assert.equal(goBagItem({ name: 'Whistle' }, 'z').type, 'Whistle');
 });
 
-test('saved data from before own items gets an empty list', () => {
-  const g = normalizeGoBag({ bags: [{ id: 'a', packed: ['Whistle'] }] });
-  assert.deepEqual([...g.bags[0].items], []);
-  assert.deepEqual([...g.bags[0].packed], ['Whistle']);
+test('a packed suggestion already saved as an item isn’t added twice', () => {
+  const g = normalizeGoBag({ bags: [{ id: 'a', packed: ['Whistle'], items: [{ id: 'w', name: 'My whistle', type: 'Whistle', quantity: 1 }] }] });
+  assert.equal(g.bags[0].items.length, 1);
+});
+
+test('saved data from before items becomes items, with the quantity each suggestion calls for', () => {
+  const g = normalizeGoBag({ bags: [{ id: 'a', packed: ['Whistle', 'Two N95 masks'] }] });
+  assert.deepEqual([...g.bags[0].items.map((i) => `${i.type} x${i.quantity}`)], ['Whistle x1', 'Two N95 masks x2']);
+  assert.equal('packed' in g.bags[0], false);
+  assert.equal(goBagTotals(goBagSections([], g.bags[0].items), g.bags[0].items).packedCount, 2);
 });
 
 test('inventory items show in a bag only when their location is exactly its name', () => {

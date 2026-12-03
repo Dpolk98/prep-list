@@ -68,7 +68,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && openMenuId) closeItemMenu({ focus: true });
 });
 $('status-list').addEventListener('click', onItemAction);
-$('gobag-inv-items').addEventListener('click', onItemAction);
+$('gobag-groups').addEventListener('click', onItemAction);
 
 // Opening or closing a group is remembered (but not while searching, when
 // every matching group is shown open).
