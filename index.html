@@ -417,7 +417,7 @@
             <span class="supplies-title">Suggestions</span>
             <span class="count" id="gobag-suggest-count"></span>
           </summary>
-          <p class="hint suggest-intro" id="gobag-suggest-intro">Ideas for what to pack. Your Local Hazards come first. Tap Add once something is in the bag. The bag is tracked on its own, so nothing here changes your inventory on the Preps pages.</p>
+          <p class="hint suggest-intro" id="gobag-suggest-intro">Ideas for what to pack. Your Local Hazards come first. Tap Add once you have something to log it in this bag.</p>
           <details class="estimate-note gobag-tips">
             <summary><strong>Packing Tips</strong></summary>
             <ul>
@@ -435,42 +435,53 @@
         </details>
       </section>
 
-      <section class="card gobag-items-card">
-        <div class="list-head">
-          <h2>In This Bag</h2>
-          <span class="count" id="gobag-items-count"></span>
-        </div>
-        <div id="gobag-items-wrap">
-          <ul class="supplies gear-list" id="gobag-items"></ul>
-          <h3 class="gobag-inv-title" id="gobag-inv-title" hidden>From Your Preps Pages</h3>
-          <ul class="items gobag-inv-items" id="gobag-inv-items"></ul>
-          <p class="empty" id="gobag-items-empty">Nothing in this bag yet. Add suggestions from above, or enter your own below.</p>
-        </div>
-        <p class="hint" id="gobag-inv-hint"></p>
-      </section>
-
-      <section class="card gobag-form-card">
-        <h2>Add an Item</h2>
+      <section class="card gobag-form-card" id="gobag-form-card">
+        <h2 id="gobag-form-title">Add an Item</h2>
         <form id="gobag-item-form" autocomplete="off">
           <div class="grid">
             <label class="wide">Name
-              <input id="gobag-item-name" required maxlength="60" placeholder="e.g. Spare glasses">
+              <input id="gobag-item-name" required maxlength="60" placeholder="e.g. Granola bars">
             </label>
-            <label><span>Space <span class="optional">(liters)</span></span>
+            <label class="type-field">Type
+              <select id="gobag-item-type" required></select>
+            </label>
+            <label>Quantity
+              <input id="gobag-item-quantity" type="number" min="0" step="any" inputmode="decimal" required value="1">
+            </label>
+            <label><span>Space Each <span class="optional">(liters)</span></span>
               <input id="gobag-item-liters" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="e.g. 0.5">
             </label>
-            <label><span>Weight <span class="optional">(pounds)</span></span>
+            <label><span>Weight Each <span class="optional">(pounds)</span></span>
               <input id="gobag-item-lb" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="e.g. 0.3">
             </label>
             <label class="wide">Notes
               <input id="gobag-item-note" maxlength="120" placeholder="Optional">
             </label>
           </div>
-          <p class="hint">Space and weight are optional. When given, they count toward the meter above.</p>
+          <p class="hint">The type matches the item to Suggestions. Space and weight are optional: left blank, a suggestion’s estimate is used.</p>
           <div class="actions">
-            <button type="submit" class="primary">Add item</button>
+            <button type="submit" class="primary" id="gobag-item-submit">Add item</button>
+            <button type="button" id="gobag-item-cancel" hidden>Cancel</button>
           </div>
         </form>
+      </section>
+
+      <!-- Bag Inventory: collapsible, grouped by category like the Preps pages -->
+      <section class="card supplies-card gobag-inv-card">
+        <details class="suggest-details" id="gobag-inv-details" open>
+          <summary>
+            <span class="supplies-title">Bag Inventory</span>
+            <span class="count" id="gobag-items-count"></span>
+          </summary>
+          <div class="group-tools gobag-tools" id="gobag-group-tools">
+            <button type="button" class="link-btn" id="gobag-groups-toggle">Collapse all</button>
+          </div>
+          <div id="gobag-items-wrap">
+            <div id="gobag-groups"></div>
+            <p class="empty" id="gobag-items-empty">Nothing in this bag yet. Tap Add on a suggestion, or add an item above.</p>
+          </div>
+          <p class="hint" id="gobag-inv-hint"></p>
+        </details>
       </section>
 
       <details class="card gobag-choose" id="gobag-choose">

@@ -544,19 +544,15 @@ details[open]:not(.is-closing) > .gobag-fold::before { transform: translateY(-2p
 .use-tag.home { color: var(--warn); background: var(--warn-bg); }
 .use-tag.out { color: var(--info); background: var(--info-bg); }
 
-/* In This Bag and Add an Item. Suggestions uses the Preps pages' card. */
-.gobag-items-card .list-head { margin-bottom: 4px; }
+/* Add an Item and the Bag Inventory. Suggestions and the inventory card
+   use the Preps pages' collapsible card; groups use the inventory's. */
 #gobag-items-empty { margin: 4px 0 0; }
-.gobag-own-tag { color: var(--muted); background: var(--bg); border: 1px solid var(--border); }
-.remove-gear { padding: 4px 12px; font-size: .85rem; flex-shrink: 0; }
-.remove-gear.confirm { color: var(--bad); border-color: var(--bad); }
+.gobag-gear-action { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.gobag-partial { font-size: .78rem; font-weight: 600; color: var(--warn); white-space: nowrap; }
+.gobag-inv-card .group-tools { margin: 0 16px 4px; }
+.bag-item.used-up .title { color: var(--muted); }
 .gobag-form-card form > .hint { margin: 8px 0 0; }
-#gobag-inv-hint { margin: 10px 0 0; }
-.gobag-inv-title {
-  font-size: .78rem; text-transform: uppercase; letter-spacing: .04em;
-  color: var(--muted); margin: 12px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--bg);
-}
-.gobag-inv-items > .item:first-child { border-top: none; }
+#gobag-inv-hint { margin: 10px 16px 0; }
 .gobag-section[open]:not(.is-closing) > .supplies { margin-top: 4px; }
 /* "All packed" reads in green; the liters beside it keep the usual color. */
 .gobag-section .all-packed, .gobag-bag-status .all-packed { color: var(--accent); }

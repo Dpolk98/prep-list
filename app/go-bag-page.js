@@ -1,11 +1,12 @@
 // ---------- Rendering: Go-Bags ----------
 // Bags of 30 L or less, each a get-home bag, a get-out bag, or both.
-// Laid out like the Preps pages: Suggestions (the list in go-bag.js, with an
-// Add button on each), In This Bag (what's been added, saved per bag), and
-// Add an Item for the user's own things. What's in the bag counts toward the
-// space and weight meter at the top.
-// The bag is tracked on its own: nothing here reads from or adds to the
-// inventory on the Preps pages.
+// Laid out like the Preps pages: Suggestions (the list in go-bag.js), Add an
+// Item, and the Bag Inventory, grouped by category. Add on a suggestion fills
+// in the form, as on the Preps pages. Each item has a type (a suggestion, or
+// something else in one of the bag's categories), and items of a suggestion's
+// type count toward it. What's in the bag counts toward the space and weight
+// meter at the top. Items on the Preps pages whose Location is the bag's name
+// show in the Bag Inventory too, with their usual actions menu.
 
 // "2.3 L", "0.3 L", "<0.1 L"
 const litersText = (n) => (n > 0 && n < 0.1 ? '<0.1' : String(round1(n))) + ' L';
@@ -17,7 +18,7 @@ function useTag(use) {
   return `<span class="use-tag ${use}" title="${u.long}">${u.label}</span>`;
 }
 
-// Name, note, and a line of tags, size, and weight, for both lists.
+// Name, note, and a line of tags, size, and weight, for the Suggestions.
 function gearBody(name, note, tag, liters, lb) {
   const meta = tag + [liters, lb].filter(Boolean).map((m) => `<span>${m}</span>`).join('');
   return `
@@ -30,31 +31,78 @@ function gearBody(name, note, tag, liters, lb) {
 
 const gearSpace = (g) => (g.outside ? 'Clips outside' : litersText(g.liters));
 
-// A suggestion: Add, or "In bag" once it's been added (as on the Preps pages).
-function suggestionRow({ gear: g, packed }) {
-  const action = packed ? '<span class="have">In bag</span>'
-    : `<button type="button" class="add-supply" data-gear-add="${escapeHtml(g.name)}" aria-label="Add ${escapeHtml(g.name)} to this bag">Add</button>`;
+// A suggestion: Add, or "In bag" once the bag holds enough of it (as on the
+// Preps pages). One that calls for two shows "1 of 2" until it has both.
+function suggestionRow({ gear: g, count, need, have }) {
+  const label = escapeHtml(g.name);
+  const action = have ? '<span class="have">In bag</span>'
+    : `${count ? `<span class="gobag-partial">${round1(count)} of ${need}</span>` : ''}<button type="button" class="add-supply" data-gear-add="${label}" aria-label="Add ${label} to this bag">Add</button>`;
   return `
     <li class="gear">${gearBody(g.name, g.note, useTag(g.use), gearSpace(g), poundsText(g.lb))}
-      ${action}
+      <span class="gobag-gear-action">${action}</span>
     </li>`;
 }
 
-// A row in In This Bag. Suggested gear comes out with one tap, since Add
-// puts it back; the user's own items take a second tap.
-function inBagGearRow(g) {
+// What an item's type reads as: the suggestion's name, or "Other water".
+function bagTypeName(type) {
+  const cat = goBagTypeCat(type);
+  if (!cat) return type;
+  const c = GO_BAG_CATS.find((x) => x.id === cat);
+  return cat === 'other' ? 'Other' : `Other ${(c?.name || '').toLowerCase()}`;
+}
+
+// One of the bag's own items, laid out like an inventory row on the Preps
+// pages, with the same actions menu.
+function bagItemRow(i) {
+  const open = i.id === openMenuId;
+  const q = Number(i.quantity);
+  const each = [itemEach(i, 'liters') && litersText(itemEach(i, 'liters') * q), itemEach(i, 'lb') && poundsText(itemEach(i, 'lb') * q)]
+    .filter(Boolean).join(', ');
+  const estimated = i.liters == null && i.lb == null && each ? ' <span class="est">est.</span>' : '';
+  const facts = [
+    ['Quantity', escapeHtml(String(q))],
+    ['Type', escapeHtml(bagTypeName(i.type))],
+    each && ['Size', each + estimated],
+    i.note && ['Notes', escapeHtml(i.note)],
+  ].filter(Boolean).map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join('');
   return `
-    <li class="gear">${gearBody(g.name, g.note, useTag(g.use), gearSpace(g), poundsText(g.lb))}
-      <button type="button" class="remove-gear" data-gear-remove="${escapeHtml(g.name)}" aria-label="Take ${escapeHtml(g.name)} out of this bag">Remove</button>
+    <li class="item bag-item${q > 0 ? '' : ' used-up'}" data-id="${escapeHtml(i.id)}">
+      <div class="item-head">
+        <div class="title">${escapeHtml(i.name)}${q > 0 ? '' : '<span class="badge expired">Used up</span>'}</div>
+        <div class="item-menu">
+          <button type="button" class="menu-btn" data-bag-act="menu" aria-expanded="${open}"
+            aria-controls="menu-${escapeHtml(i.id)}" aria-label="Actions for ${escapeHtml(i.name)}">${icon('dots')}</button>
+          <div class="menu" id="menu-${escapeHtml(i.id)}" ${open ? '' : 'hidden'}>
+            <button type="button" data-bag-act="dec"><span class="menu-sym" aria-hidden="true">−</span>Use one</button>
+            <button type="button" data-bag-act="inc"><span class="menu-sym" aria-hidden="true">+</span>Add one</button>
+            <button type="button" data-bag-act="edit">Edit</button>
+            <button type="button" data-bag-act="del" class="danger">Delete</button>
+          </div>
+        </div>
+      </div>
+      <dl class="facts">${facts}</dl>
     </li>`;
 }
 
-function ownItemRow(i) {
-  return `
-    <li class="gear">${gearBody(i.name, i.note, '<span class="use-tag gobag-own-tag">Your own</span>',
-      i.liters ? litersText(i.liters) : '', i.lb ? poundsText(i.lb) : '')}
-      <button type="button" class="remove-gear" data-item-remove="${escapeHtml(i.id)}" aria-label="Remove ${escapeHtml(i.name)}">Remove</button>
-    </li>`;
+// The Type list for Add an Item: the general types the bag's Suggestions
+// call for (Water, Socks, Light…), each under the section that suggests it,
+// plus "Other …" for each core category, so a type always sorts the item
+// into one of the bag's categories. `keep` is a type to list even if the bag
+// no longer suggests it (an item being edited).
+function bagTypeOptions(sections, keep) {
+  const opt = (value) => `<option value="${escapeHtml(value)}">${escapeHtml(bagTypeName(value))}</option>`;
+  const typeAt = goBagTypeSections(sections);
+  const listed = new Set(typeAt.keys());
+  const groups = sections.map((s) => {
+    const types = [...typeAt].filter(([, id]) => id === s.id).map(([t]) => t).sort((x, y) => x.localeCompare(y));
+    if (!s.hazard) listed.add(goBagCatType(s.id));
+    const other = s.hazard ? '' : opt(goBagCatType(s.id));
+    if (!types.length && !other) return '';
+    return `<optgroup label="${escapeHtml(titleCase(s.label))}">${types.map(opt).join('')}${other}</optgroup>`;
+  });
+  const rest = GO_BAG_CATS.map((c) => goBagCatType(c.id)).filter((t) => !listed.has(t));
+  if (keep && !listed.has(keep) && !rest.includes(keep)) rest.push(keep);
+  return `<option value="" disabled>Choose a type</option>${groups.join('')}<optgroup label="Other">${rest.map(opt).join('')}</optgroup>`;
 }
 
 // Sections the user opened or closed, by id, kept until the app is closed
@@ -68,8 +116,9 @@ function currentBag() {
 
 // One bag's list and totals, for the grid and for the page.
 function bagTotals(bag, hazards = chosenHazards()) {
-  const sections = goBagSections(hazards, bag.packed, bag.type);
-  return { sections, t: goBagTotals(sections, bag.items) };
+  const inventory = inventoryInBag(state.items, bag);
+  const sections = goBagSections(hazards, bag.items, bag.type, inventory);
+  return { sections, inventory, t: goBagTotals(sections, bag.items) };
 }
 
 const packedStatus = (t) => (t.packedCount === 0 ? 'Not started'
@@ -94,7 +143,7 @@ function renderGoBag() {
   const hazards = chosenHazards();
   const bag = currentBag();
   const mode = bag.type;
-  const { sections, t } = bagTotals(bag, hazards);
+  const { sections, inventory, t } = bagTotals(bag, hazards);
   const limit = bagLiters(bag, t.liters);
   const own = bag.volume != null; // the user entered the bag's volume
 
@@ -120,14 +169,12 @@ function renderGoBag() {
   $('gobag-bar').classList.toggle('over', t.packedLiters > limit);
   $('gobag-plan-mark').style.left = `${Math.min(100, (t.liters / limit) * 100)}%`;
   const left = limit - t.liters;
-  const invCount = inventoryInBag(state.items, bag).length;
-  const extras = [t.ownCount && `${plural(t.ownCount, 'item')} of your own`, invCount && `${invCount} from your Preps pages`].filter(Boolean);
-  const ownText = extras.length ? `, plus ${extras.join(' and ')}` : '';
-  $('gobag-weight').innerHTML = t.packedCount || t.ownCount || invCount
-    ? `About <strong>${poundsText(t.packedLb)}</strong> packed so far: ${t.packedCount} of ${plural(t.count, 'suggestion')}${ownText}.`
-    : `Nothing packed yet. Tap Add on a suggestion below as it goes in the bag.`;
+  const inBag = t.itemCount + inventory.length;
+  $('gobag-weight').innerHTML = inBag
+    ? `About <strong>${poundsText(t.packedLb)}</strong> packed so far, in ${plural(inBag, 'item')}. ${t.packedCount} of ${plural(t.count, 'suggestion')} covered.`
+    : `Nothing packed yet. Tap Add on a suggestion below, or add an item, as things go in the bag.`;
   const which = mode === 'both' ? 'The full list' : `The ${GO_BAG_MODES[mode].label} list`;
-  const plus = t.ownCount ? ', plus your own items,' : '';
+  const plus = t.itemCount ? ', with what’s already in the bag,' : '';
   $('gobag-plan').innerHTML = left >= 0
     ? `${which}${state.hazards.length ? ` for your Local Hazards` : ''}${plus} comes to about <strong>${litersText(t.liters)}</strong> and <strong>${poundsText(t.lb)}</strong>, marked on the bar, so ${own ? `your <strong>${round1(limit)} L bag</strong> has room for it` : `a <strong>${limit} L bag</strong> is enough`}. That leaves about ${litersText(left)} for the gaps between things and for personal items.`
     : `${which}${plus} comes to about <strong>${litersText(t.liters)}</strong>, which is over ${own ? `your ${round1(limit)} L bag` : `the ${limit} L limit`}. Wear the bulkiest layer, keep walking shoes at work or in the car, or leave out what you’re least likely to need.`;
@@ -135,13 +182,13 @@ function renderGoBag() {
 
   // Suggestions, in collapsible sections.
   const toPack = t.count - t.packedCount;
-  $('gobag-suggest-count').textContent = toPack ? `${toPack} to pack` : 'All packed';
+  $('gobag-suggest-count').textContent = toPack ? `${toPack} to pack` : 'All in bag';
   const hazardTip = state.hazards.length ? '' :
     '<p class="hint hazard-tip">Choose your Local Hazards, such as winter storms or wildfire, on the <a href="#/settings/hazards">Local Hazards</a> page in Settings to add what they call for.</p>';
   $('gobag-list').innerHTML = sections.map((s) => {
     const open = goBagOpen.has(s.id) ? goBagOpen.get(s.id) : s.open;
     const left = s.entries.length - s.packedCount;
-    const status = left ? `${left} to pack` : '<span class="all-packed">All packed</span>';
+    const status = left ? `${left} to pack` : '<span class="all-packed">All in bag</span>';
     return `
       <details class="supply-section gobag-section" data-section="${s.id}"${open ? ' open' : ''}>
         <summary>
@@ -152,22 +199,35 @@ function renderGoBag() {
       </details>`;
   }).join('') + hazardTip;
 
-  // In This Bag: suggested gear in list order, then the user's own items.
-  const packedGear = sections.flatMap((s) => s.entries.filter((e) => e.packed).map((e) => e.gear));
-  // Then anything on the Preps pages whose Location is this bag's name.
-  const inventory = inventoryInBag(state.items, bag);
-  // Those use the same rows and actions menu as the Preps pages, so they can
-  // be changed here: Use one, Add one, Take out of bag, Edit, and Delete.
-  const inBag = packedGear.length + bag.items.length + inventory.length;
-  const ownRows = packedGear.length + bag.items.length;
+  // Add an Item: its Type list follows the bag's Suggestions.
+  const typeSel = $('gobag-item-type');
+  const chosen = typeSel.value;
+  typeSel.innerHTML = bagTypeOptions(sections, chosen);
+  typeSel.value = chosen;
+  if (!typeSel.value) typeSel.selectedIndex = 0;
+  updateBagEstimate();
+
+  // Bag Inventory: the bag's items and the Preps items kept in it, grouped
+  // by category like the inventory on the Preps pages.
+  const groups = goBagItemGroups(sections, bag.items, inventory);
   $('gobag-items-count').textContent = inBag ? plural(inBag, 'item') : '';
-  $('gobag-items').innerHTML = packedGear.map(inBagGearRow).join('') + bag.items.map(ownItemRow).join('');
-  $('gobag-inv-title').hidden = !inventory.length;
-  $('gobag-inv-items').innerHTML = inventory.map((i) => itemRow(i, { inBag: true })).join('');
-  $('gobag-inv-items').hidden = !inventory.length;
-  $('gobag-inv-hint').innerHTML = `To add something from your Preps pages, set its Location to <strong>${escapeHtml(bag.name)}</strong>, exactly as the bag is named. Its menu here can use one, add one, edit, delete, or take it out of the bag.`;
-  $('gobag-items').hidden = !ownRows;
+  $('gobag-groups').innerHTML = groups.map((g) => {
+    const key = `inv-${g.id}`;
+    const open = goBagOpen.has(key) ? goBagOpen.get(key) : true;
+    return `
+      <details class="item-group gobag-group" data-section="${escapeHtml(key)}"${open ? ' open' : ''}>
+        <summary>
+          <span class="group-icon">${icon(g.icon || 'package')}</span>
+          <span class="group-title"><span class="group-name">${escapeHtml(titleCase(g.name))}</span></span>
+          <span class="group-count">${plural(g.entries.length, 'item')}</span>
+        </summary>
+        <ul class="items">${g.entries.map((e) => (e.prep ? itemRow(e.item, { inBag: true }) : bagItemRow(e.item))).join('')}</ul>
+      </details>`;
+  }).join('');
   $('gobag-items-empty').hidden = Boolean(inBag);
+  $('gobag-group-tools').hidden = !inBag;
+  $('gobag-inv-hint').innerHTML = `Items on your Preps pages show here too when their Location is <strong>${escapeHtml(bag.name)}</strong>, exactly as the bag is named.`;
+  renderGoBagGroupsToggle();
   renderGoBagToggle();
 }
 
@@ -196,58 +256,161 @@ $('gobag-list').addEventListener('toggle', (e) => {
   renderGoBagToggle();
 }, true);
 
-// Redraws the page after something goes into or comes out of the bag. In
-// This Bag grows or shrinks with the theme's animation, and each Suggestions
-// section stays open or closed as it was.
+// "Expand all" or "Collapse all" for the Bag Inventory groups.
+function renderGoBagGroupsToggle() {
+  const anyOpen = [...$('gobag-groups').querySelectorAll('.gobag-group')].some(isDetailsOpen);
+  $('gobag-groups-toggle').textContent = anyOpen ? 'Collapse all' : 'Expand all';
+  $('gobag-groups-toggle').dataset.open = String(!anyOpen);
+}
+
+$('gobag-groups-toggle').addEventListener('click', () => {
+  const open = $('gobag-groups-toggle').dataset.open === 'true';
+  for (const d of $('gobag-groups').querySelectorAll('.gobag-group')) {
+    setDetailsOpen(d, open);
+    goBagOpen.set(d.dataset.section, open);
+  }
+  renderGoBagGroupsToggle();
+});
+
+$('gobag-groups').addEventListener('toggle', (e) => {
+  const group = e.target.closest?.('.gobag-group');
+  if (group !== e.target) return;
+  goBagOpen.set(group.dataset.section, group.open);
+  renderGoBagGroupsToggle();
+}, true);
+
+// Redraws the page after something goes into or comes out of the bag. The
+// Bag Inventory grows or shrinks with the theme's animation, and every
+// section and group stays open or closed as it was.
 function rerenderBag() {
-  for (const d of $('gobag-list').querySelectorAll('.gobag-section')) goBagOpen.set(d.dataset.section, isDetailsOpen(d));
+  for (const d of document.querySelectorAll('#gobag-list .gobag-section, #gobag-groups .gobag-group')) {
+    goBagOpen.set(d.dataset.section, isDetailsOpen(d));
+  }
   saveState();
   animateSize($('gobag-items-wrap'), renderGoBag);
 }
 
-// Add on a suggestion puts it in the bag.
+// ---------- Add an Item / Edit Item ----------
+let editingBagItemId = null;
+
+// The size and weight boxes show the suggestion's estimate for one of it.
+function updateBagEstimate() {
+  const probe = { name: $('gobag-item-name').value, type: $('gobag-item-type').value, liters: null, lb: null };
+  const l = itemEach(probe, 'liters');
+  const lb = itemEach(probe, 'lb');
+  $('gobag-item-liters').placeholder = l ? `est. ${round1(l) || '<0.1'}` : 'e.g. 0.5';
+  $('gobag-item-lb').placeholder = lb ? `est. ${round1(lb) || '<0.1'}` : 'e.g. 0.3';
+}
+
+function resetBagForm() {
+  editingBagItemId = null;
+  $('gobag-item-form').reset();
+  $('gobag-item-quantity').value = 1;
+  $('gobag-item-type').selectedIndex = 0;
+  $('gobag-form-title').textContent = 'Add an Item';
+  $('gobag-item-submit').textContent = 'Add item';
+  $('gobag-item-cancel').hidden = true;
+  updateBagEstimate();
+}
+
+function fillBagForm(values) {
+  $('gobag-item-name').value = values.name || '';
+  $('gobag-item-type').innerHTML = bagTypeOptions(bagTotals(currentBag()).sections, values.type);
+  $('gobag-item-type').value = values.type || '';
+  $('gobag-item-quantity').value = values.quantity ?? 1;
+  $('gobag-item-liters').value = values.liters ?? '';
+  $('gobag-item-lb').value = values.lb ?? '';
+  $('gobag-item-note').value = values.note || '';
+  updateBagEstimate();
+  $('gobag-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('gobag-item-quantity').focus({ preventScroll: true });
+  $('gobag-item-quantity').select();
+}
+
+// Add on a suggestion fills in the form with its type (as the name too),
+// and how many are still needed, as on the Preps pages.
 $('gobag-list').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-gear-add]');
   if (!btn) return;
   const name = btn.dataset.gearAdd;
-  const bag = currentBag();
-  if (!bag.packed.includes(name)) bag.packed.push(name);
-  rerenderBag();
+  const entry = bagTotals(currentBag()).sections.flatMap((s) => s.entries).find((x) => x.gear.name === name);
+  const type = entry?.gear.type || GO_BAG_GEAR.get(name)?.gear.type;
+  resetBagForm();
+  fillBagForm({ name: type || name, type, quantity: entry ? Math.max(1, entry.need - entry.count) : 1 });
 });
 
-$('gobag-items').addEventListener('click', (e) => {
-  const bag = currentBag();
-  const gear = e.target.closest('[data-gear-remove]');
-  if (gear) {
-    bag.packed = bag.packed.filter((n) => n !== gear.dataset.gearRemove);
-    rerenderBag();
-    return;
-  }
-  const own = e.target.closest('[data-item-remove]');
-  if (!own) return;
-  // The user's own item takes a second tap, since it would have to be typed again.
-  if (!own.classList.contains('confirm')) {
-    own.classList.add('confirm');
-    own.textContent = 'Tap again';
-    return;
-  }
-  bag.items = bag.items.filter((i) => i.id !== own.dataset.itemRemove);
-  rerenderBag();
+// Typing a type's or a suggestion's name picks that type, if none is chosen yet.
+$('gobag-item-name').addEventListener('input', () => {
+  const sel = $('gobag-item-type');
+  if (sel.value) return;
+  const type = itemType({ name: $('gobag-item-name').value });
+  if (type && [...sel.options].some((o) => o.value === type)) { sel.value = type; updateBagEstimate(); }
 });
+$('gobag-item-type').addEventListener('change', updateBagEstimate);
 
-// Add an Item: the user's own things, saved with the bag shown.
 $('gobag-item-form').addEventListener('submit', (e) => {
   e.preventDefault();
+  const bag = currentBag();
   const item = goBagItem({
     name: $('gobag-item-name').value,
+    type: $('gobag-item-type').value,
+    quantity: $('gobag-item-quantity').value,
     liters: $('gobag-item-liters').value,
     lb: $('gobag-item-lb').value,
     note: $('gobag-item-note').value,
-  }, newId());
+  }, editingBagItemId || newId());
   if (!item) return;
-  currentBag().items.push(item);
-  $('gobag-item-form').reset();
+  const at = bag.items.findIndex((i) => i.id === item.id);
+  if (at >= 0) bag.items[at] = item; else bag.items.push(item);
+  resetBagForm();
   rerenderBag();
+});
+
+$('gobag-item-cancel').addEventListener('click', () => resetBagForm());
+
+// The actions menu on the bag's own items: Use one, Add one, Edit, Delete.
+// Preps items in the bag use the Preps pages' own handler (onItemAction).
+$('gobag-groups').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-bag-act]');
+  if (!btn) return;
+  const id = btn.closest('.bag-item').dataset.id;
+  const bag = currentBag();
+  const item = bag.items.find((i) => i.id === id);
+  if (!item) return;
+  const act = btn.dataset.bagAct;
+  if (act === 'menu') {
+    const wasOpen = openMenuId === id;
+    closeItemMenu();
+    if (!wasOpen) {
+      openMenuId = id;
+      btn.setAttribute('aria-expanded', 'true');
+      const menu = btn.nextElementSibling;
+      showWithMotion(menu);
+      menu.querySelector('button').focus();
+    }
+    return;
+  }
+  if (act !== 'inc' && act !== 'dec') closeItemMenu();
+  switch (act) {
+    case 'inc': item.quantity = (Number(item.quantity) || 0) + 1; break;
+    case 'dec': item.quantity = Math.max(0, (Number(item.quantity) || 0) - 1); break;
+    case 'edit':
+      editingBagItemId = item.id;
+      $('gobag-form-title').textContent = 'Edit Item';
+      $('gobag-item-submit').textContent = 'Save';
+      $('gobag-item-cancel').hidden = false;
+      fillBagForm(item);
+      return;
+    case 'del':
+      if (!confirm(`Delete "${item.name}"?`)) return;
+      bag.items = bag.items.filter((i) => i.id !== id);
+      if (editingBagItemId === id) resetBagForm();
+      rerenderBag();
+      return;
+  }
+  saveState();
+  renderGoBag();
+  document.querySelector(`#gobag-groups .bag-item[data-id="${CSS.escape(id)}"] [data-bag-act="${act}"]`)?.focus();
 });
 
 // Show a bag's list, keeping the grid where it was.
@@ -255,6 +418,7 @@ function showBag(id) {
   if (id === state.goBag.current) return;
   state.goBag.current = id;
   goBagOpen.clear(); // a different list, so its sections start fresh
+  resetBagForm();
   saveState();
   renderGoBag();
   $('gobag-grid').querySelector(`[data-bag="${CSS.escape(id)}"]`)?.focus();
@@ -303,13 +467,13 @@ $('gobag-bag-form').addEventListener('submit', (e) => {
   const volume = goBagVolume($('gobag-bag-volume').value);
   const bag = editingBagId && state.goBag.bags.find((b) => b.id === editingBagId);
   if (bag) {
-    // Changing the type keeps everything packed: gear the new type doesn't
-    // list is hidden, and comes back if the type is changed back.
+    // Changing the type keeps every item: one whose type the new bag type
+    // doesn't suggest moves to its category, and back if the type is changed back.
     if (bag.type !== type) goBagOpen.clear();
     Object.assign(bag, { name, type, location, volume });
   } else {
     const id = newId();
-    state.goBag.bags.push({ id, name, type, location, volume, packed: [], items: [] });
+    state.goBag.bags.push({ id, name, type, location, volume, items: [] });
     state.goBag.current = id;
     goBagOpen.clear();
   }
