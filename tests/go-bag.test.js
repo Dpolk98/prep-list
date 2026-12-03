@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { HAZARDS, GO_BAG, GO_BAG_HAZARDS, GO_BAG_LIMIT_L, GO_BAG_SIZES_L, goBagSections, goBagTotals, goBagSize, goBagVolume, bagLiters, normalizeGoBag } = require('./load');
+const { HAZARDS, GO_BAG, GO_BAG_HAZARDS, GO_BAG_LIMIT_L, GO_BAG_SIZES_L, goBagSections, goBagTotals, goBagSize, goBagVolume, bagLiters, normalizeGoBag, goBagItem } = require('./load');
 
 const allGear = () => [...GO_BAG.flatMap((s) => s.gear), ...Object.values(GO_BAG_HAZARDS).flat()];
 
@@ -75,9 +75,9 @@ test('the bag is separate from the inventory', () => {
 
 test('saved data always has at least one bag, with only names still on the list', () => {
   assert.equal(JSON.stringify(normalizeGoBag(undefined)),
-    '{"bags":[{"id":"bag-1","name":"My go-bag","type":"both","location":"","volume":null,"packed":[]}],"current":"bag-1","asked":false}');
+    '{"bags":[{"id":"bag-1","name":"My go-bag","type":"both","location":"","volume":null,"packed":[],"items":[]}],"current":"bag-1","asked":false}');
   const g = normalizeGoBag({ bags: [{ id: 'a', name: '  Work  ', type: 'home', location: 'Desk', packed: ['Whistle', 'Whistle', 'Gone', 3] }] });
-  assert.equal(JSON.stringify(g.bags[0]), '{"id":"a","name":"Work","type":"home","location":"Desk","volume":null,"packed":["Whistle"]}');
+  assert.equal(JSON.stringify(g.bags[0]), '{"id":"a","name":"Work","type":"home","location":"Desk","volume":null,"packed":["Whistle"],"items":[]}');
   assert.equal(normalizeGoBag({ asked: true }).asked, true);
   assert.equal(normalizeGoBag({ asked: 'yes' }).asked, false);
 });
@@ -147,4 +147,36 @@ test('a bag’s own volume replaces the recommended size; blank keeps it', () =>
   assert.equal(bagLiters({ volume: 40 }, 15.1), 40);
   assert.equal(normalizeGoBag({ bags: [{ id: 'a', volume: 28 }] }).bags[0].volume, 28);
   assert.equal(normalizeGoBag({ bags: [{ id: 'a', volume: -3 }] }).bags[0].volume, null);
+});
+
+test('a bag’s own items are kept, cleaned, and count toward its totals', () => {
+  const g = normalizeGoBag({ bags: [{ id: 'a', packed: ['Whistle'], items: [
+    { id: 'i1', name: '  Spare glasses ', liters: '0.4', lb: 0.2, note: 'Old pair' },
+    { id: 'i1', name: 'Deck of cards', liters: '', lb: -1 },
+    { name: '   ' },
+    null,
+    'junk',
+  ] }] });
+  const items = g.bags[0].items;
+  assert.equal(JSON.stringify(items), JSON.stringify([
+    { id: 'i1', name: 'Spare glasses', liters: 0.4, lb: 0.2, note: 'Old pair' },
+    { id: 'item-2', name: 'Deck of cards', liters: null, lb: null, note: '' },
+  ]));
+  const sections = goBagSections([], ['Whistle']);
+  const base = goBagTotals(sections);
+  const t = goBagTotals(sections, items);
+  assert.equal(t.count, base.count);
+  assert.equal(t.packedCount, base.packedCount);
+  assert.equal(t.ownCount, 2);
+  assert.ok(Math.abs(t.liters - base.liters - 0.4) < 1e-9);
+  assert.ok(Math.abs(t.packedLiters - base.packedLiters - 0.4) < 1e-9);
+  assert.ok(Math.abs(t.packedLb - base.packedLb - 0.2) < 1e-9);
+  assert.equal(goBagItem({ name: 'x'.repeat(99), liters: 500 }, 'z').name.length, 60);
+  assert.equal(goBagItem({ name: 'Rope', liters: 500 }, 'z').liters, null);
+});
+
+test('saved data from before own items gets an empty list', () => {
+  const g = normalizeGoBag({ bags: [{ id: 'a', packed: ['Whistle'] }] });
+  assert.deepEqual([...g.bags[0].items], []);
+  assert.deepEqual([...g.bags[0].packed], ['Whistle']);
 });

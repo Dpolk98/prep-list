@@ -225,7 +225,7 @@ function normalize(data = {}) {
     savings: { ...DEFAULT_SAVINGS, ...(data.savings || {}) },
     grab: normalizeGrab(data.grab),
     // Hazard ids from hazards.js, kept in that file's order.
-    // Gear ticked off as packed on the Go-Bags page (go-bag.js).
+    // Each Go-Bag and what's in it, on the Go-Bags page (go-bag.js).
     goBag: normalizeGoBag(data.goBag),
     hazards: Array.isArray(data.hazards) ? HAZARDS.map((h) => h.id).filter((id) => data.hazards.includes(id)) : [],
   };
