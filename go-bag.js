@@ -207,19 +207,34 @@ function goBagSections(hazards, packed, mode = 'both') {
   return sections;
 }
 
-// Totals for the whole list and for what's packed so far.
-function goBagTotals(sections) {
+// Totals for the whole list and for what's packed so far. `own` is the
+// bag's own items (entered by the user), which are always in the bag: their
+// size and weight, when given, count toward both the list and what's packed.
+// `count` and `packedCount` count suggestions only; `ownCount` counts own items.
+function goBagTotals(sections, own = []) {
   const entries = sections.flatMap((s) => s.entries);
   const sum = (list, f) => list.reduce((n, e) => n + f(e.gear), 0);
   const packed = entries.filter((e) => e.packed);
+  const ownLiters = own.reduce((n, i) => n + (i.liters || 0), 0);
+  const ownLb = own.reduce((n, i) => n + (i.lb || 0), 0);
   return {
     count: entries.length,
     packedCount: packed.length,
-    liters: sum(entries, gearLiters),
-    lb: sum(entries, (g) => g.lb || 0),
-    packedLiters: sum(packed, gearLiters),
-    packedLb: sum(packed, (g) => g.lb || 0),
+    ownCount: own.length,
+    liters: sum(entries, gearLiters) + ownLiters,
+    lb: sum(entries, (g) => g.lb || 0) + ownLb,
+    packedLiters: sum(packed, gearLiters) + ownLiters,
+    packedLb: sum(packed, (g) => g.lb || 0) + ownLb,
   };
+}
+
+// Inventory items from the Preps pages that are kept in a bag: those whose
+// Location is exactly the bag's name (ignoring spaces at either end). The
+// bag only lists them; it never changes the inventory.
+function inventoryInBag(items, bag) {
+  const name = (bag?.name || '').trim();
+  if (!name || !Array.isArray(items)) return [];
+  return items.filter((i) => typeof i?.location === 'string' && i.location.trim() === name);
 }
 
 // The recommended bag size for a list of this many liters: the smallest of
@@ -244,12 +259,31 @@ function bagLiters(bag, listLiters) {
   return bag?.volume ?? goBagSize(listLiters);
 }
 
+// One of a bag's own items, as entered on the page: a name, and optionally
+// its size in liters, its weight in pounds, and a note. A blank or
+// out-of-range size or weight is null and counts as nothing.
+const GO_BAG_ITEM_NAME_MAX = 60;
+const GO_BAG_ITEM_NOTE_MAX = 120;
+const GO_BAG_ITEM_MAX = 100; // liters or pounds
+function goBagAmount(v) {
+  if (v === '' || v === null || v === undefined) return null;
+  const n = Math.round(Number(v) * 10) / 10;
+  return Number.isFinite(n) && n > 0 && n <= GO_BAG_ITEM_MAX ? n : null;
+}
+function goBagItem(i, id) {
+  const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  const name = text(i?.name, GO_BAG_ITEM_NAME_MAX);
+  if (!name) return null;
+  return { id, name, liters: goBagAmount(i.liters), lb: goBagAmount(i.lb), note: text(i.note, GO_BAG_ITEM_NOTE_MAX) };
+}
+
 // Saved Go-Bag data:
-//   bags:    [{ id, name, type, location, volume, packed }], in the order
+//   bags:    [{ id, name, type, location, volume, packed, items }], in the order
 //            added. type is a GO_BAG_MODES key; volume is liters the user
 //            entered, or null for the recommended size; packed is the names of gear packed
 //            in that bag (only names still on the list are kept, in case
-//            gear is renamed). There's always at least one bag.
+//            gear is renamed); items are the bag's own items (goBagItem).
+//            There's always at least one bag.
 //   current: the id of the bag the page shows.
 //   asked:   the "Do you already have a bag?" popup has been answered.
 // Older data had one `packed` list, which becomes a single Both bag.
@@ -262,6 +296,17 @@ function normalizeGoBag(data) {
   const clean = (list) => (Array.isArray(list) ? [...new Set(list.filter((n) => names.has(n)))] : []);
   const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
   const ids = new Set();
+  const items = (list) => {
+    if (!Array.isArray(list)) return [];
+    const seen = new Set();
+    return list.map((i) => {
+      let id = text(i?.id, 80);
+      for (let n = seen.size + 1; !id || seen.has(id); n++) id = `item-${n}`;
+      const item = goBagItem(i, id);
+      if (item) seen.add(id);
+      return item;
+    }).filter(Boolean);
+  };
   const bag = (b) => {
     let id = text(b.id, 80);
     for (let n = ids.size + 1; !id || ids.has(id); n++) id = `bag-${n}`;
@@ -273,6 +318,7 @@ function normalizeGoBag(data) {
       location: text(b.location, GO_BAG_LOCATION_MAX),
       volume: goBagVolume(b.volume),
       packed: clean(b.packed),
+      items: items(b.items),
     };
   };
   const bags = Array.isArray(data?.bags)

@@ -127,12 +127,12 @@
       </section>
 
       <section class="card supplies-card" id="supplies-card">
-        <details id="supplies-details">
+        <details class="suggest-details" id="supplies-details">
           <summary>
             <span class="supplies-title" id="supplies-title">Suggestions</span>
             <span class="count" id="supplies-count"></span>
           </summary>
-          <p class="hint" id="supplies-intro"></p>
+          <p class="hint suggest-intro" id="supplies-intro"></p>
           <div id="supplies"></div>
         </details>
       </section>
@@ -382,7 +382,7 @@
     <div id="view-gobag" class="view" hidden>
       <details class="card gobag-bags" id="gobag-bags" open>
         <summary class="gobag-fold"><h2>Your Bags</h2><span class="more" id="gobag-bags-count"></span></summary>
-        <p class="hint gobag-bags-intro">Keep one bag that does both jobs, or several, like one at work to get home and one by the door to get out. Each bag has its own packing list. Tap a bag to pack it.</p>
+        <p class="hint gobag-bags-intro">Keep one bag that does both jobs, or several, like one at work to get home and one by the door to get out. Each bag keeps its own list of what’s in it. Tap a bag to see it.</p>
         <div class="gobag-grid" id="gobag-grid"></div>
       </details>
 
@@ -410,23 +410,67 @@
         </details>
       </section>
 
-      <section class="card gobag-list-card">
-        <h2>Packing List</h2>
-        <p class="hint">Tick things off as they go in the bag. Your Local Hazards come first. The bag is tracked on its own, so nothing here changes your inventory on the Preps pages.</p>
-        <details class="estimate-note gobag-tips">
-          <summary><strong>Packing Tips</strong></summary>
-          <ul>
-            <li>Put heavy things, like water and food, in the middle of the bag and close to your back.</li>
-            <li>Keep what you’ll reach for often, like the headlamp, first aid kit, map, and rain jacket, near the top or in outside pockets.</li>
-            <li>Keep the bag where you spend your days: at work or in the car for getting home, and by the door when you’re home. Moving it between them is part of the plan.</li>
-            <li>Check it every 6 months. Replace food, water, medications, and batteries before they expire, and swap clothing for the season.</li>
-            <li>Walk part of your route home with the bag on once, to check that it’s comfortable and how long it takes.</li>
-          </ul>
+      <!-- Suggestions: the same collapsible card as on the Preps pages -->
+      <section class="card supplies-card gobag-suggest-card">
+        <details class="suggest-details" id="gobag-suggest-details">
+          <summary>
+            <span class="supplies-title">Suggestions</span>
+            <span class="count" id="gobag-suggest-count"></span>
+          </summary>
+          <p class="hint suggest-intro" id="gobag-suggest-intro">Ideas for what to pack. Your Local Hazards come first. Tap Add once something is in the bag. The bag is tracked on its own, so nothing here changes your inventory on the Preps pages.</p>
+          <details class="estimate-note gobag-tips">
+            <summary><strong>Packing Tips</strong></summary>
+            <ul>
+              <li>Put heavy things, like water and food, in the middle of the bag and close to your back.</li>
+              <li>Keep what you’ll reach for often, like the headlamp, first aid kit, map, and rain jacket, near the top or in outside pockets.</li>
+              <li>Keep the bag where you spend your days: at work or in the car for getting home, and by the door when you’re home. Moving it between them is part of the plan.</li>
+              <li>Check it every 6 months. Replace food, water, medications, and batteries before they expire, and swap clothing for the season.</li>
+              <li>Walk part of your route home with the bag on once, to check that it’s comfortable and how long it takes.</li>
+            </ul>
+          </details>
+          <div class="group-tools gobag-tools">
+            <button type="button" class="link-btn" id="gobag-toggle-all">Expand all</button>
+          </div>
+          <div id="gobag-list"></div>
         </details>
-        <div class="group-tools gobag-tools">
-          <button type="button" class="link-btn" id="gobag-toggle-all">Expand all</button>
+      </section>
+
+      <section class="card gobag-items-card">
+        <div class="list-head">
+          <h2>In This Bag</h2>
+          <span class="count" id="gobag-items-count"></span>
         </div>
-        <div id="gobag-list"></div>
+        <div id="gobag-items-wrap">
+          <ul class="supplies gear-list" id="gobag-items"></ul>
+          <h3 class="gobag-inv-title" id="gobag-inv-title" hidden>From Your Preps Pages</h3>
+          <ul class="items gobag-inv-items" id="gobag-inv-items"></ul>
+          <p class="empty" id="gobag-items-empty">Nothing in this bag yet. Add suggestions from above, or enter your own below.</p>
+        </div>
+        <p class="hint" id="gobag-inv-hint"></p>
+      </section>
+
+      <section class="card gobag-form-card">
+        <h2>Add an Item</h2>
+        <form id="gobag-item-form" autocomplete="off">
+          <div class="grid">
+            <label class="wide">Name
+              <input id="gobag-item-name" required maxlength="60" placeholder="e.g. Spare glasses">
+            </label>
+            <label><span>Space <span class="optional">(liters)</span></span>
+              <input id="gobag-item-liters" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="e.g. 0.5">
+            </label>
+            <label><span>Weight <span class="optional">(pounds)</span></span>
+              <input id="gobag-item-lb" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="e.g. 0.3">
+            </label>
+            <label class="wide">Notes
+              <input id="gobag-item-note" maxlength="120" placeholder="Optional">
+            </label>
+          </div>
+          <p class="hint">Space and weight are optional. When given, they count toward the meter above.</p>
+          <div class="actions">
+            <button type="submit" class="primary">Add item</button>
+          </div>
+        </form>
       </section>
 
       <details class="card gobag-choose" id="gobag-choose">

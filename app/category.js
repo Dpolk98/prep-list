@@ -99,8 +99,9 @@ function typeIcon(category, typeId) {
   return TYPE_ICONS[typeId] || PAGES.find((p) => p.cat === category)?.icon || 'package';
 }
 
-// One inventory row. Used on category pages and the Expired / Expiring pages.
-function itemRow(i) {
+// One inventory row. Used on category pages, the Expired / Expiring pages,
+// and in a bag on the Go-Bags page (`inBag` adds Take out of bag).
+function itemRow(i, { inBag = false } = {}) {
   const s = statusOf(i);
   const badge = s === 'ok' ? '' :
     `<span class="badge ${s}">${s === 'expired' ? 'Expired' : 'Expiring soon'}</span>`;
@@ -138,6 +139,7 @@ function itemRow(i) {
           <div class="menu" id="menu-${i.id}" ${open ? '' : 'hidden'}>
             <button type="button" data-act="dec"><span class="menu-sym" aria-hidden="true">−</span>Use one</button>
             <button type="button" data-act="inc"><span class="menu-sym" aria-hidden="true">+</span>Add one</button>
+            ${inBag ? '<button type="button" data-act="unbag">Take out of bag</button>' : ''}
             <button type="button" data-act="edit">Edit</button>
             <button type="button" data-act="del" class="danger">Delete</button>
           </div>
@@ -249,7 +251,10 @@ function renderInventory(page) {
   const items = state.items.filter((i) => i.category === page.cat);
 
   const uniq = (key) => [...new Set(state.items.map((i) => i[key]).filter(Boolean))].sort();
-  $('location-list').innerHTML = uniq('location').map((l) => `<option value="${escapeHtml(l)}">`).join('');
+  // Bag names are offered too: an item whose Location is a bag's exact name
+  // also shows in that bag on the Go-Bags page.
+  const locations = [...new Set([...uniq('location'), ...state.goBag.bags.map((b) => b.name)])].sort();
+  $('location-list').innerHTML = locations.map((l) => `<option value="${escapeHtml(l)}">`).join('');
 
   const q = $('search').value.trim().toLowerCase();
   const st = $('filter-status').value;
