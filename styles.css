@@ -552,7 +552,11 @@ details[open]:not(.is-closing) > .gobag-fold::before { transform: translateY(-2p
 .remove-gear.confirm { color: var(--bad); border-color: var(--bad); }
 .gobag-form-card form > .hint { margin: 8px 0 0; }
 #gobag-inv-hint { margin: 10px 0 0; }
-.gobag-inv-link { flex-shrink: 0; font-size: .85rem; }
+.gobag-inv-title {
+  font-size: .78rem; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--muted); margin: 12px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--bg);
+}
+.gobag-inv-items > .item:first-child { border-top: none; }
 .gobag-section[open]:not(.is-closing) > .supplies { margin-top: 4px; }
 /* "All packed" reads in green; the liters beside it keep the usual color. */
 .gobag-section .all-packed, .gobag-bag-status .all-packed { color: var(--accent); }

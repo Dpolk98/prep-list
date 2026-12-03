@@ -49,18 +49,6 @@ function inBagGearRow(g) {
     </li>`;
 }
 
-// An inventory item from a Preps page whose Location is this bag's name.
-// It's changed or taken out on its own page, so the row links there.
-function inventoryRow(i) {
-  const page = PAGES.find((p) => p.cat === i.category);
-  const qty = `${i.quantity ?? ''} ${i.unit || ''}`.trim();
-  const tag = `<span class="use-tag gobag-own-tag">${escapeHtml(page?.name || i.category)}</span>`;
-  return `
-    <li class="gear">${gearBody(i.name, i.notes, tag, escapeHtml(qty), '')}
-      ${page ? `<a class="link-btn gobag-inv-link" href="#/${page.slug}" aria-label="Open ${escapeHtml(i.name)} on the ${escapeHtml(page.name)} page">Open</a>` : ''}
-    </li>`;
-}
-
 function ownItemRow(i) {
   return `
     <li class="gear">${gearBody(i.name, i.note, '<span class="use-tag gobag-own-tag">Your own</span>',
@@ -168,12 +156,17 @@ function renderGoBag() {
   const packedGear = sections.flatMap((s) => s.entries.filter((e) => e.packed).map((e) => e.gear));
   // Then anything on the Preps pages whose Location is this bag's name.
   const inventory = inventoryInBag(state.items, bag);
+  // Those use the same rows and actions menu as the Preps pages, so they can
+  // be changed here: Use one, Add one, Take out of bag, Edit, and Delete.
   const inBag = packedGear.length + bag.items.length + inventory.length;
+  const ownRows = packedGear.length + bag.items.length;
   $('gobag-items-count').textContent = inBag ? plural(inBag, 'item') : '';
-  $('gobag-items').innerHTML = packedGear.map(inBagGearRow).join('') + bag.items.map(ownItemRow).join('')
-    + inventory.map(inventoryRow).join('');
-  $('gobag-inv-hint').innerHTML = `To add something from your Preps pages, set its Location to <strong>${escapeHtml(bag.name)}</strong>, exactly as the bag is named. Change its Location there to take it out.`;
-  $('gobag-items').hidden = !inBag;
+  $('gobag-items').innerHTML = packedGear.map(inBagGearRow).join('') + bag.items.map(ownItemRow).join('');
+  $('gobag-inv-title').hidden = !inventory.length;
+  $('gobag-inv-items').innerHTML = inventory.map((i) => itemRow(i, { inBag: true })).join('');
+  $('gobag-inv-items').hidden = !inventory.length;
+  $('gobag-inv-hint').innerHTML = `To add something from your Preps pages, set its Location to <strong>${escapeHtml(bag.name)}</strong>, exactly as the bag is named. Its menu here can use one, add one, edit, delete, or take it out of the bag.`;
+  $('gobag-items').hidden = !ownRows;
   $('gobag-items-empty').hidden = Boolean(inBag);
   renderGoBagToggle();
 }
