@@ -84,23 +84,25 @@ function bagItemRow(i) {
     </li>`;
 }
 
-// The Type list for Add an Item: each Suggestions section's gear, plus
-// "Other …" for each core category, so a type always sorts the item into
-// one of the bag's categories. `keep` is a type to list even if the bag no
-// longer suggests it (an item being edited).
+// The Type list for Add an Item: the general types the bag's Suggestions
+// call for (Water, Socks, Light…), each under the section that suggests it,
+// plus "Other …" for each core category, so a type always sorts the item
+// into one of the bag's categories. `keep` is a type to list even if the bag
+// no longer suggests it (an item being edited).
 function bagTypeOptions(sections, keep) {
-  const opt = (value, label) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`;
-  const listed = new Set();
+  const opt = (value) => `<option value="${escapeHtml(value)}">${escapeHtml(bagTypeName(value))}</option>`;
+  const typeAt = goBagTypeSections(sections);
+  const listed = new Set(typeAt.keys());
   const groups = sections.map((s) => {
-    const gear = s.entries.map((e) => { listed.add(e.gear.name); return opt(e.gear.name, e.gear.name); });
-    const other = s.hazard ? '' : opt(goBagCatType(s.id), bagTypeName(goBagCatType(s.id)));
+    const types = [...typeAt].filter(([, id]) => id === s.id).map(([t]) => t).sort((x, y) => x.localeCompare(y));
     if (!s.hazard) listed.add(goBagCatType(s.id));
-    return `<optgroup label="${escapeHtml(titleCase(s.label))}">${gear.join('')}${other}</optgroup>`;
+    const other = s.hazard ? '' : opt(goBagCatType(s.id));
+    if (!types.length && !other) return '';
+    return `<optgroup label="${escapeHtml(titleCase(s.label))}">${types.map(opt).join('')}${other}</optgroup>`;
   });
-  const rest = GO_BAG_CATS.filter((c) => !listed.has(goBagCatType(c.id)))
-    .map((c) => opt(goBagCatType(c.id), bagTypeName(goBagCatType(c.id))));
-  const kept = keep && !listed.has(keep) && !rest.some((o) => o.includes(`value="${escapeHtml(keep)}"`)) ? opt(keep, bagTypeName(keep)) : '';
-  return `<option value="" disabled>Choose a type</option>${groups.join('')}<optgroup label="Other">${rest.join('')}${kept}</optgroup>`;
+  const rest = GO_BAG_CATS.map((c) => goBagCatType(c.id)).filter((t) => !listed.has(t));
+  if (keep && !listed.has(keep) && !rest.includes(keep)) rest.push(keep);
+  return `<option value="" disabled>Choose a type</option>${groups.join('')}<optgroup label="Other">${rest.map(opt).join('')}</optgroup>`;
 }
 
 // Sections the user opened or closed, by id, kept until the app is closed
@@ -325,24 +327,24 @@ function fillBagForm(values) {
   $('gobag-item-quantity').select();
 }
 
-// Add on a suggestion fills in the form with its name, type, and how many
-// are still needed, as on the Preps pages.
+// Add on a suggestion fills in the form with its type (as the name too),
+// and how many are still needed, as on the Preps pages.
 $('gobag-list').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-gear-add]');
   if (!btn) return;
   const name = btn.dataset.gearAdd;
   const entry = bagTotals(currentBag()).sections.flatMap((s) => s.entries).find((x) => x.gear.name === name);
+  const type = entry?.gear.type || GO_BAG_GEAR.get(name)?.gear.type;
   resetBagForm();
-  fillBagForm({ name, type: name, quantity: entry ? Math.max(1, entry.need - entry.count) : 1 });
+  fillBagForm({ name: type || name, type, quantity: entry ? Math.max(1, entry.need - entry.count) : 1 });
 });
 
-// Typing a suggestion's name picks its type, if none is chosen yet.
+// Typing a type's or a suggestion's name picks that type, if none is chosen yet.
 $('gobag-item-name').addEventListener('input', () => {
   const sel = $('gobag-item-type');
   if (sel.value) return;
-  const key = goBagNameKey($('gobag-item-name').value);
-  const match = [...sel.options].find((o) => o.value && !o.value.startsWith('cat:') && goBagNameKey(o.value) === key);
-  if (match) { sel.value = match.value; updateBagEstimate(); }
+  const type = itemType({ name: $('gobag-item-name').value });
+  if (type && [...sel.options].some((o) => o.value === type)) { sel.value = type; updateBagEstimate(); }
 });
 $('gobag-item-type').addEventListener('change', updateBagEstimate);
 

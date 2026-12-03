@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { HAZARDS, GO_BAG, GO_BAG_HAZARDS, GO_BAG_LIMIT_L, GO_BAG_SIZES_L, goBagSections, goBagTotals, goBagSize, goBagVolume, bagLiters, normalizeGoBag, goBagItem, inventoryInBag, goBagItemGroups } = require('./load');
+const { HAZARDS, GO_BAG, GO_BAG_TYPES, GO_BAG_HAZARDS, GO_BAG_LIMIT_L, GO_BAG_SIZES_L, goBagSections, goBagTotals, goBagSize, goBagVolume, bagLiters, normalizeGoBag, goBagItem, inventoryInBag, goBagItemGroups } = require('./load');
 
 // A bag item of a suggestion's type.
 const item = (name, quantity = 1) => ({ name, type: name, quantity });
@@ -208,7 +208,7 @@ test('a bag’s own items are kept and cleaned, with a type and quantity', () =>
   assert.equal(JSON.stringify(g.bags[0].items), JSON.stringify([
     { id: 'i1', name: 'Spare glasses', type: 'cat:other', quantity: 1, liters: 0.4, lb: 0.2, note: 'Old pair' },
     { id: 'item-2', name: 'Deck of cards', type: 'cat:other', quantity: 3, liters: null, lb: null, note: '' },
-    { id: 'item-3', name: 'Leatherman', type: 'Multi-tool or knife', quantity: 1, liters: null, lb: null, note: '' },
+    { id: 'item-3', name: 'Leatherman', type: 'Knife or multi-tool', quantity: 1, liters: null, lb: null, note: '' },
     { id: 'packed-1', name: 'Whistle', type: 'Whistle', quantity: 1, liters: null, lb: null, note: '' },
   ]));
   // An item's own size and weight are for one of it.
@@ -220,6 +220,8 @@ test('a bag’s own items are kept and cleaned, with a type and quantity', () =>
   assert.equal(goBagItem({ name: 'Rope', liters: 500 }, 'z').liters, null);
   // A name that is a suggestion gets that type.
   assert.equal(goBagItem({ name: 'Whistle' }, 'z').type, 'Whistle');
+  assert.equal(goBagItem({ name: 'water' }, 'z').type, 'Water');
+  assert.equal(goBagItem({ name: 'x', type: 'Two 1-liter water bottles, filled' }, 'z').type, 'Water');
 });
 
 test('a packed suggestion already saved as an item isn’t added twice', () => {
@@ -229,7 +231,7 @@ test('a packed suggestion already saved as an item isn’t added twice', () => {
 
 test('saved data from before items becomes items, with the quantity each suggestion calls for', () => {
   const g = normalizeGoBag({ bags: [{ id: 'a', packed: ['Whistle', 'Two N95 masks'] }] });
-  assert.deepEqual([...g.bags[0].items.map((i) => `${i.type} x${i.quantity}`)], ['Whistle x1', 'Two N95 masks x2']);
+  assert.deepEqual([...g.bags[0].items.map((i) => `${i.type} x${i.quantity}`)], ['Whistle x1', 'Masks x2']);
   assert.equal('packed' in g.bags[0], false);
   assert.equal(goBagTotals(goBagSections([], g.bags[0].items), g.bags[0].items).packedCount, 2);
 });
@@ -245,4 +247,28 @@ test('inventory items show in a bag only when their location is exactly its name
   assert.deepEqual([...inventoryInBag(items, { name: 'Work bag' }).map((i) => i.id)], [1, 2]);
   assert.equal(inventoryInBag(items, { name: '' }).length, 0);
   assert.equal(inventoryInBag(undefined, { name: 'Work bag' }).length, 0);
+});
+
+test('types are short and general, and every suggestion has one', () => {
+  for (const g of allGear()) {
+    assert.ok(GO_BAG_TYPES.has(g.type), g.name);
+    assert.ok(g.type.length <= 22, g.type);
+  }
+  assert.equal(GO_BAG_TYPES.get('Water').cat, 'water');
+  // Types only a Local Hazard suggests have no core category.
+  assert.equal(GO_BAG_TYPES.get('Hand warmers').cat, null);
+  // Masks are suggested in First aid and by wildfire and earthquake.
+  assert.equal(GO_BAG_TYPES.get('Masks').cat, 'medical');
+});
+
+test('one type fills every suggestion of that type, core sections first', () => {
+  const heat = HAZARDS.find((h) => h.id === 'heat');
+  const water = (q) => goBagSections([heat], [{ name: 'Water', type: 'Water', quantity: q }])
+    .flatMap((s) => s.entries).filter((e) => e.gear.type === 'Water').map((e) => `${e.count}/${e.need}`);
+  // The extra liter for heat is listed first, but the bottles fill first.
+  assert.deepEqual([...water(1)], ['0/1', '1/2']);
+  assert.deepEqual([...water(2)], ['0/1', '2/2']);
+  assert.deepEqual([...water(3)], ['1/1', '2/2']);
+  // Extra goes to the first suggestion of the type.
+  assert.deepEqual([...water(5)], ['1/1', '4/2']);
 });
