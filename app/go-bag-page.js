@@ -49,6 +49,18 @@ function inBagGearRow(g) {
     </li>`;
 }
 
+// An inventory item from a Preps page whose Location is this bag's name.
+// It's changed or taken out on its own page, so the row links there.
+function inventoryRow(i) {
+  const page = PAGES.find((p) => p.cat === i.category);
+  const qty = `${i.quantity ?? ''} ${i.unit || ''}`.trim();
+  const tag = `<span class="use-tag gobag-own-tag">${escapeHtml(page?.name || i.category)}</span>`;
+  return `
+    <li class="gear">${gearBody(i.name, i.notes, tag, escapeHtml(qty), '')}
+      ${page ? `<a class="link-btn gobag-inv-link" href="#/${page.slug}" aria-label="Open ${escapeHtml(i.name)} on the ${escapeHtml(page.name)} page">Open</a>` : ''}
+    </li>`;
+}
+
 function ownItemRow(i) {
   return `
     <li class="gear">${gearBody(i.name, i.note, '<span class="use-tag gobag-own-tag">Your own</span>',
@@ -120,8 +132,10 @@ function renderGoBag() {
   $('gobag-bar').classList.toggle('over', t.packedLiters > limit);
   $('gobag-plan-mark').style.left = `${Math.min(100, (t.liters / limit) * 100)}%`;
   const left = limit - t.liters;
-  const ownText = t.ownCount ? `, plus ${plural(t.ownCount, 'item')} of your own` : '';
-  $('gobag-weight').innerHTML = t.packedCount || t.ownCount
+  const invCount = inventoryInBag(state.items, bag).length;
+  const extras = [t.ownCount && `${plural(t.ownCount, 'item')} of your own`, invCount && `${invCount} from your Preps pages`].filter(Boolean);
+  const ownText = extras.length ? `, plus ${extras.join(' and ')}` : '';
+  $('gobag-weight').innerHTML = t.packedCount || t.ownCount || invCount
     ? `About <strong>${poundsText(t.packedLb)}</strong> packed so far: ${t.packedCount} of ${plural(t.count, 'suggestion')}${ownText}.`
     : `Nothing packed yet. Tap Add on a suggestion below as it goes in the bag.`;
   const which = mode === 'both' ? 'The full list' : `The ${GO_BAG_MODES[mode].label} list`;
@@ -152,9 +166,13 @@ function renderGoBag() {
 
   // In This Bag: suggested gear in list order, then the user's own items.
   const packedGear = sections.flatMap((s) => s.entries.filter((e) => e.packed).map((e) => e.gear));
-  const inBag = packedGear.length + bag.items.length;
+  // Then anything on the Preps pages whose Location is this bag's name.
+  const inventory = inventoryInBag(state.items, bag);
+  const inBag = packedGear.length + bag.items.length + inventory.length;
   $('gobag-items-count').textContent = inBag ? plural(inBag, 'item') : '';
-  $('gobag-items').innerHTML = packedGear.map(inBagGearRow).join('') + bag.items.map(ownItemRow).join('');
+  $('gobag-items').innerHTML = packedGear.map(inBagGearRow).join('') + bag.items.map(ownItemRow).join('')
+    + inventory.map(inventoryRow).join('');
+  $('gobag-inv-hint').innerHTML = `To add something from your Preps pages, set its Location to <strong>${escapeHtml(bag.name)}</strong>, exactly as the bag is named. Change its Location there to take it out.`;
   $('gobag-items').hidden = !inBag;
   $('gobag-items-empty').hidden = Boolean(inBag);
   renderGoBagToggle();

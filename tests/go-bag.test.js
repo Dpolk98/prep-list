@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { HAZARDS, GO_BAG, GO_BAG_HAZARDS, GO_BAG_LIMIT_L, GO_BAG_SIZES_L, goBagSections, goBagTotals, goBagSize, goBagVolume, bagLiters, normalizeGoBag, goBagItem } = require('./load');
+const { HAZARDS, GO_BAG, GO_BAG_HAZARDS, GO_BAG_LIMIT_L, GO_BAG_SIZES_L, goBagSections, goBagTotals, goBagSize, goBagVolume, bagLiters, normalizeGoBag, goBagItem, inventoryInBag } = require('./load');
 
 const allGear = () => [...GO_BAG.flatMap((s) => s.gear), ...Object.values(GO_BAG_HAZARDS).flat()];
 
@@ -179,4 +179,17 @@ test('saved data from before own items gets an empty list', () => {
   const g = normalizeGoBag({ bags: [{ id: 'a', packed: ['Whistle'] }] });
   assert.deepEqual([...g.bags[0].items], []);
   assert.deepEqual([...g.bags[0].packed], ['Whistle']);
+});
+
+test('inventory items show in a bag only when their location is exactly its name', () => {
+  const items = [
+    { id: 1, name: 'Granola bars', location: 'Work bag' },
+    { id: 2, name: 'Batteries', location: '  Work bag ' },
+    { id: 3, name: 'Rice', location: 'work bag' },
+    { id: 4, name: 'Beans', location: 'Work bag shelf' },
+    { id: 5, name: 'Water' },
+  ];
+  assert.deepEqual([...inventoryInBag(items, { name: 'Work bag' }).map((i) => i.id)], [1, 2]);
+  assert.equal(inventoryInBag(items, { name: '' }).length, 0);
+  assert.equal(inventoryInBag(undefined, { name: 'Work bag' }).length, 0);
 });

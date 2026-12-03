@@ -228,6 +228,15 @@ function goBagTotals(sections, own = []) {
   };
 }
 
+// Inventory items from the Preps pages that are kept in a bag: those whose
+// Location is exactly the bag's name (ignoring spaces at either end). The
+// bag only lists them; it never changes the inventory.
+function inventoryInBag(items, bag) {
+  const name = (bag?.name || '').trim();
+  if (!name || !Array.isArray(items)) return [];
+  return items.filter((i) => typeof i?.location === 'string' && i.location.trim() === name);
+}
+
 // The recommended bag size for a list of this many liters: the smallest of
 // GO_BAG_SIZES_L that the list fills to GO_BAG_FILL or less. A list too big
 // for that still gets the largest size, and the page warns if it's over.

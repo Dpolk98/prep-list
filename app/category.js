@@ -249,7 +249,10 @@ function renderInventory(page) {
   const items = state.items.filter((i) => i.category === page.cat);
 
   const uniq = (key) => [...new Set(state.items.map((i) => i[key]).filter(Boolean))].sort();
-  $('location-list').innerHTML = uniq('location').map((l) => `<option value="${escapeHtml(l)}">`).join('');
+  // Bag names are offered too: an item whose Location is a bag's exact name
+  // also shows in that bag on the Go-Bags page.
+  const locations = [...new Set([...uniq('location'), ...state.goBag.bags.map((b) => b.name)])].sort();
+  $('location-list').innerHTML = locations.map((l) => `<option value="${escapeHtml(l)}">`).join('');
 
   const q = $('search').value.trim().toLowerCase();
   const st = $('filter-status').value;
