@@ -8,6 +8,10 @@
 function pageBack(page) {
   if (page.parent === 'settings') return { href: '#/settings', label: 'Back to Settings' };
   if (page.group === 'preps' || page.slug === 'savings' || page.status) return { href: '#/', label: 'Back to Overview' };
+  // Pantry Recipes goes back to whichever page opened it: Food or Quick Reference.
+  if (page.slug === 'recipes') return recipesFrom === 'reference'
+    ? { href: '#/reference', label: 'Back to Quick Reference' }
+    : { href: '#/food', label: 'Back to Food' };
   return null;
 }
 
@@ -44,10 +48,10 @@ function render() {
 
   const view = page.slug === '' ? 'overview'
     : page.parent ? page.parent
-    : ['savings', 'settings', 'welcome', 'print', 'grab', 'reference', 'review'].includes(page.slug) ? page.slug
+    : ['savings', 'settings', 'welcome', 'print', 'grab', 'reference', 'recipes', 'review'].includes(page.slug) ? page.slug
     : page.slug === 'go-bag' ? 'gobag'
     : page.status ? 'status' : 'category';
-  for (const v of ['overview', 'category', 'savings', 'settings', 'status', 'welcome', 'print', 'grab', 'gobag', 'reference', 'review']) $(`view-${v}`).hidden = v !== view;
+  for (const v of ['overview', 'category', 'savings', 'settings', 'status', 'welcome', 'print', 'grab', 'gobag', 'reference', 'recipes', 'review']) $(`view-${v}`).hidden = v !== view;
 
   if (view === 'overview') renderOverview(wd);
   if (view === 'category') renderCategory(page, wd);
@@ -58,5 +62,6 @@ function render() {
   if (view === 'grab') renderGrab();
   if (view === 'gobag') { renderGoBag(); askAboutBagIfNeeded(); }
   if (view === 'reference') renderReference();
+  if (view === 'recipes') renderRecipes();
   if (view === 'review') renderReview();
 }

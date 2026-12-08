@@ -47,9 +47,14 @@ function onItemAction(e) {
       if (!confirm(`Delete "${item.name}"?`)) return;
       state.items = state.items.filter((i) => i.id !== id);
       break;
+    // Go-Bags page: clearing the Location takes it out of the bag.
+    case 'unbag': item.location = ''; break;
   }
   saveState();
-  render();
+  // On the Go-Bags page, a row leaving In This Bag shrinks it with the theme's animation.
+  const bagList = btn.closest('#gobag-items-wrap');
+  if (bagList && (act === 'del' || act === 'unbag')) animateSize(bagList, render);
+  else render();
   // The list was rebuilt; keep focus on the button that was tapped.
   document.querySelector(`.item[data-id="${id}"] [data-act="${act}"]`)?.focus();
 }
@@ -63,6 +68,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && openMenuId) closeItemMenu({ focus: true });
 });
 $('status-list').addEventListener('click', onItemAction);
+$('gobag-groups').addEventListener('click', onItemAction);
 
 // Opening or closing a group is remembered (but not while searching, when
 // every matching group is shown open).

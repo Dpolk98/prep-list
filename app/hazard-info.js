@@ -32,11 +32,11 @@ function openHazardInfo(id) {
     (!supplies.length ? ''
       : have ? ` You have ${have} of its ${plural(supplies.length, 'supply suggestion')} so far.`
       : ` It adds ${plural(supplies.length, 'supply suggestion')}.`);
-  // Each section collapses, using the What to buy section style. Every time
+  // Each section collapses, using the Suggestions section style. Every time
   // the pop-up opens, only the first section starts open.
   const sections = [
     supplies.length && {
-      label: 'Supplies Added to What to Buy',
+      label: 'Supplies Added to Suggestions',
       count: have ? `${have} of ${supplies.length} in inventory` : plural(supplies.length, 'item'),
       body: byCategory,
     },
@@ -75,7 +75,7 @@ $('hazard-info-body').addEventListener('click', (e) => {
   if (!cat && !ref) return;
   $('hazard-info').close();
   if (ref) { openReferenceCard(ref.dataset.ref); return; }
-  // A category opens with its What to buy list showing; Plans and Skills
+  // A category opens with its Suggestions list showing; Plans and Skills
   // shows its list on its own.
   goToAfter(`#/${cat.dataset.page}`, () => {
     if (cat.dataset.page === 'plans') return;

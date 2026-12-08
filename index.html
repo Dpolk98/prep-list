@@ -127,12 +127,12 @@
       </section>
 
       <section class="card supplies-card" id="supplies-card">
-        <details id="supplies-details">
+        <details class="suggest-details" id="supplies-details">
           <summary>
-            <span class="supplies-title" id="supplies-title">What to Buy</span>
+            <span class="supplies-title" id="supplies-title">Suggestions</span>
             <span class="count" id="supplies-count"></span>
           </summary>
-          <p class="hint" id="supplies-intro"></p>
+          <p class="hint suggest-intro" id="supplies-intro"></p>
           <div id="supplies"></div>
         </details>
       </section>
@@ -211,6 +211,8 @@
         </form>
         <datalist id="location-list"></datalist>
       </section>
+      <!-- Food only: a link to Pantry Recipes (filled in by app/recipes.js) -->
+      <ul class="card settings-list recipes-link" id="food-recipes-link" data-from="food" hidden></ul>
     </div>
 
     <!-- ===== Expired / Expiring soon (all categories) ===== -->
@@ -234,7 +236,7 @@
       </section>
 
       <section class="card" data-settings="hazards">
-        <p class="hint settings-hint">Choose any that apply. Each one adds a few suggestions to the What to Buy lists and to Plans and Skills. It’s fine to leave these blank.</p>
+        <p class="hint settings-hint">Choose any that apply. Each one adds a few items to Suggestions and to Plans and Skills. It’s fine to leave these blank.</p>
         <div class="hazard-options" id="settings-hazards"></div>
       </section>
 
@@ -357,9 +359,15 @@
       </section>
 
       <section class="card" data-settings="setup">
+        <h3 class="settings-subhead">First Time Setup</h3>
         <p class="settings-text">Go through the setup questions again: your prep duration, who’s in your household, and your Local Hazards. Your current answers are filled in, and nothing changes until you tap Finish.</p>
         <div class="data-tools">
           <button type="button" id="setup-again">Run setup again</button>
+        </div>
+        <h3 class="settings-subhead">Quick Tour</h3>
+        <p class="settings-text">A short walk-through of where the pages are, how to add your supplies, and how to keep an eye on them.</p>
+        <div class="data-tools">
+          <button type="button" id="tour-again">Take the quick tour</button>
         </div>
       </section>
     </div>
@@ -374,7 +382,7 @@
     <div id="view-gobag" class="view" hidden>
       <details class="card gobag-bags" id="gobag-bags" open>
         <summary class="gobag-fold"><h2>Your Bags</h2><span class="more" id="gobag-bags-count"></span></summary>
-        <p class="hint gobag-bags-intro">Keep one bag that does both jobs, or several, like one at work to get home and one by the door to get out. Each bag has its own packing list. Tap a bag to pack it.</p>
+        <p class="hint gobag-bags-intro">Keep one bag that does both jobs, or several, like one at work to get home and one by the door to get out. Each bag keeps its own list of what’s in it. Tap a bag to see it.</p>
         <div class="gobag-grid" id="gobag-grid"></div>
       </details>
 
@@ -402,23 +410,78 @@
         </details>
       </section>
 
-      <section class="card gobag-list-card">
-        <h2>Packing List</h2>
-        <p class="hint">Tick things off as they go in the bag. Your Local Hazards come first. The bag is tracked on its own, so nothing here changes your inventory on the Preps pages.</p>
-        <details class="estimate-note gobag-tips">
-          <summary><strong>Packing Tips</strong></summary>
-          <ul>
-            <li>Put heavy things, like water and food, in the middle of the bag and close to your back.</li>
-            <li>Keep what you’ll reach for often, like the headlamp, first aid kit, map, and rain jacket, near the top or in outside pockets.</li>
-            <li>Keep the bag where you spend your days: at work or in the car for getting home, and by the door when you’re home. Moving it between them is part of the plan.</li>
-            <li>Check it every 6 months. Replace food, water, medications, and batteries before they expire, and swap clothing for the season.</li>
-            <li>Walk part of your route home with the bag on once, to check that it’s comfortable and how long it takes.</li>
-          </ul>
+      <!-- Suggestions: the same collapsible card as on the Preps pages -->
+      <section class="card supplies-card gobag-suggest-card">
+        <details class="suggest-details" id="gobag-suggest-details">
+          <summary>
+            <span class="supplies-title">Suggestions</span>
+            <span class="count" id="gobag-suggest-count"></span>
+          </summary>
+          <p class="hint suggest-intro" id="gobag-suggest-intro">Ideas for what to pack. Your Local Hazards come first. Tap Add once you have something to log it in this bag.</p>
+          <details class="estimate-note gobag-tips">
+            <summary><strong>Packing Tips</strong></summary>
+            <ul>
+              <li>Put heavy things, like water and food, in the middle of the bag and close to your back.</li>
+              <li>Keep what you’ll reach for often, like the headlamp, first aid kit, map, and rain jacket, near the top or in outside pockets.</li>
+              <li>Keep the bag where you spend your days: at work or in the car for getting home, and by the door when you’re home. Moving it between them is part of the plan.</li>
+              <li>Check it every 6 months. Replace food, water, medications, and batteries before they expire, and swap clothing for the season.</li>
+              <li>Walk part of your route home with the bag on once, to check that it’s comfortable and how long it takes.</li>
+            </ul>
+          </details>
+          <div class="group-tools gobag-tools">
+            <button type="button" class="link-btn" id="gobag-toggle-all">Expand all</button>
+          </div>
+          <div id="gobag-list"></div>
         </details>
-        <div class="group-tools gobag-tools">
-          <button type="button" class="link-btn" id="gobag-toggle-all">Expand all</button>
-        </div>
-        <div id="gobag-list"></div>
+      </section>
+
+      <section class="card gobag-form-card" id="gobag-form-card">
+        <h2 id="gobag-form-title">Add an Item</h2>
+        <form id="gobag-item-form" autocomplete="off">
+          <div class="grid">
+            <label class="wide">Name
+              <input id="gobag-item-name" required maxlength="60" placeholder="e.g. Granola bars">
+            </label>
+            <label class="type-field">Type
+              <select id="gobag-item-type" required></select>
+            </label>
+            <label>Quantity
+              <input id="gobag-item-quantity" type="number" min="0" step="any" inputmode="decimal" required value="1">
+            </label>
+            <label><span>Space Each <span class="optional">(liters)</span></span>
+              <input id="gobag-item-liters" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="e.g. 0.5">
+            </label>
+            <label><span>Weight Each <span class="optional">(pounds)</span></span>
+              <input id="gobag-item-lb" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="e.g. 0.3">
+            </label>
+            <label class="wide">Notes
+              <input id="gobag-item-note" maxlength="120" placeholder="Optional">
+            </label>
+          </div>
+          <p class="hint">The type matches the item to Suggestions. Space and weight are optional: left blank, a suggestion’s estimate is used.</p>
+          <div class="actions">
+            <button type="submit" class="primary" id="gobag-item-submit">Add item</button>
+            <button type="button" id="gobag-item-cancel" hidden>Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Bag Inventory: collapsible, grouped by category like the Preps pages -->
+      <section class="card supplies-card gobag-inv-card">
+        <details class="suggest-details" id="gobag-inv-details" open>
+          <summary>
+            <span class="supplies-title">Bag Inventory</span>
+            <span class="count" id="gobag-items-count"></span>
+          </summary>
+          <div class="group-tools gobag-tools" id="gobag-group-tools">
+            <button type="button" class="link-btn" id="gobag-groups-toggle">Collapse all</button>
+          </div>
+          <div id="gobag-items-wrap">
+            <div id="gobag-groups"></div>
+            <p class="empty" id="gobag-items-empty">Nothing in this bag yet. Tap Add on a suggestion, or add an item above.</p>
+          </div>
+          <p class="hint" id="gobag-inv-hint"></p>
+        </details>
       </section>
 
       <details class="card gobag-choose" id="gobag-choose">
@@ -492,6 +555,16 @@
       </div>
       <div id="reference-list"></div>
       <p class="hint ref-note">General guidance from public health agencies, including the CDC, EPA, USDA, FEMA, and the Red Cross. In an emergency, call 911 and follow instructions from local officials.</p>
+      <ul class="card settings-list recipes-link" id="reference-recipes-link" data-from="reference"></ul>
+    </div>
+
+    <!-- ===== Pantry recipes (from Food and Quick Reference) ===== -->
+    <div id="view-recipes" class="view" hidden>
+      <section class="card recipes-intro">
+        <p class="settings-text" id="recipes-intro"></p>
+      </section>
+      <div id="recipes-list"></div>
+      <p class="hint ref-note">Cook on a camp stove, grill, or fire outdoors only, never indoors or in a garage. During a boil-water notice, use stored or purified water for cooking and rinsing. Amounts and times are typical; check food as it cooks.</p>
     </div>
 
     <!-- ===== Print summary ===== -->
@@ -820,6 +893,31 @@
     </div>
   </dialog>
 
+  <!-- Offered once, right after first-time setup (see app/tour.js) -->
+  <dialog id="tour-offer-dialog" class="tour-offer-dialog" aria-labelledby="tour-offer-title">
+    <p class="setup-step">Setup Complete</p>
+    <h2 id="tour-offer-title">Want a Quick Tour?</h2>
+    <p class="settings-text">See where everything is, and how to add and keep track of your supplies. It takes about a minute.</p>
+    <p class="hint">You can take it later in Settings, under Setup.</p>
+    <div class="actions tour-offer-actions">
+      <button type="button" id="tour-offer-skip">No thanks</button>
+      <button type="button" class="primary" id="tour-offer-start">Show me around</button>
+    </div>
+  </dialog>
+
+  <!-- The quick tour: a card beside a spotlight on each part of the app (see app/tour.js) -->
+  <div id="tour-spot" class="tour-spot" aria-hidden="true" hidden></div>
+  <dialog id="tour-dialog" class="tour-dialog" aria-labelledby="tour-title" aria-describedby="tour-text">
+    <p class="setup-step" id="tour-count"></p>
+    <h2 id="tour-title" tabindex="-1"></h2>
+    <p class="settings-text" id="tour-text"></p>
+    <div class="actions tour-actions">
+      <button type="button" class="link-btn" id="tour-skip">Skip tour</button>
+      <button type="button" id="tour-back">Back</button>
+      <button type="button" class="primary" id="tour-next">Next</button>
+    </div>
+  </dialog>
+
   <!-- Shown once, right after first-time setup, in a browser tab only (see app/install.js) -->
   <dialog id="install-dialog" class="install-dialog" aria-labelledby="install-title">
     <h2 id="install-title">Install Prep Tracker</h2>
@@ -848,6 +946,7 @@
   <script src="hazards.js"></script>
   <script src="go-bag.js"></script>
   <script src="reference.js"></script>
+  <script src="recipes.js"></script>
   <script src="shelf-life.js"></script>
   <script src="supply-match.js"></script>
   <script src="household.js"></script>
@@ -867,6 +966,7 @@
   <script src="app/low-power.js"></script>
   <script src="app/review.js"></script>
   <script src="app/quick-reference.js"></script>
+  <script src="app/recipes.js"></script>
   <script src="app/grab-list.js"></script>
   <script src="app/go-bag-page.js"></script>
   <script src="app/print.js"></script>
@@ -879,6 +979,7 @@
   <script src="app/contact.js"></script>
   <script src="app/update.js"></script>
   <script src="app/install.js"></script>
+  <script src="app/tour.js"></script>
   <script src="app/main.js"></script>
   <script src="scan.js"></script>
 </body>

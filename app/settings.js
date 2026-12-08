@@ -313,7 +313,7 @@ const SETUP_STEPS = [
   },
   {
     title: 'Local Hazards',
-    hint: 'Choose any that apply where you live. Each one adds a few suggestions to the What to Buy lists. It’s fine to leave these blank, and you can change them any time in Settings.',
+    hint: 'Choose any that apply where you live. Each one adds a few items to Suggestions. It’s fine to leave these blank, and you can change them any time in Settings.',
   },
   {
     title: 'Your Savings Goal',
@@ -411,7 +411,8 @@ function finishSetup() {
   saveState();
   $('setup-dialog').close();
   render();
-  if (firstTime) offerInstallAfterSetup();
+  // The tour offer comes first; the install pop-up follows it (app/tour.js).
+  if (firstTime) offerTourAfterSetup();
 }
 
 onTierPick($('setup-tier'), (id) => { setup.tier = id; });

@@ -427,22 +427,22 @@ input:disabled, select:disabled { cursor: not-allowed; }
 .bar .fill.complete { background: var(--ok); }
 
 .supplies-card { padding: 0; }
-.supplies-card #supplies-details > summary {
+.supplies-card .suggest-details > summary {
   display: flex; align-items: center; gap: 10px;
   padding: 16px; cursor: pointer; list-style: none;
 }
-.supplies-card #supplies-details > summary::-webkit-details-marker { display: none; }
-.supplies-card #supplies-details > summary::before {
+.supplies-card .suggest-details > summary::-webkit-details-marker { display: none; }
+.supplies-card .suggest-details > summary::before {
   content: ''; width: 8px; height: 8px; flex-shrink: 0;
   border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
   transform: rotate(-45deg); transition: transform calc(var(--motion-ms) * 1ms) var(--motion-ease-close);
 }
-.supplies-card #supplies-details[open]:not(.is-closing) > summary::before { transform: rotate(45deg); }
+.supplies-card .suggest-details[open]:not(.is-closing) > summary::before { transform: rotate(45deg); }
 .supplies-title { font-weight: 600; font-size: 1.1rem; flex: 1; }
-.supplies-card #supplies-details > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius); }
-#supplies-details > :not(summary) { margin-left: 16px; margin-right: 16px; }
-#supplies-details[open]:not(.is-closing) { padding-bottom: 8px; }
-#supplies-intro { margin-top: -4px; margin-bottom: 4px; }
+.supplies-card .suggest-details > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius); }
+.suggest-details > :not(summary) { margin-left: 16px; margin-right: 16px; }
+.suggest-details[open]:not(.is-closing) { padding-bottom: 8px; }
+.suggest-intro { margin-top: -4px; margin-bottom: 4px; }
 
 /* Subsection headings sit on a lightly shaded strip, like the inventory
    groups (the same look is used on the Savings page, in the Local Hazards
@@ -544,19 +544,24 @@ details[open]:not(.is-closing) > .gobag-fold::before { transform: translateY(-2p
 .use-tag.home { color: var(--warn); background: var(--warn-bg); }
 .use-tag.out { color: var(--info); background: var(--info-bg); }
 
-.gobag-list-card h2 { margin-bottom: 4px; }
-.gobag-list-card > .hint { margin: 0 0 4px; }
+/* Add an Item and the Bag Inventory. Suggestions and the inventory card
+   use the Preps pages' collapsible card; groups use the inventory's. */
+#gobag-items-empty { margin: 4px 0 0; }
+.gobag-gear-action { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.gobag-partial { font-size: .78rem; font-weight: 600; color: var(--warn); white-space: nowrap; }
+.gobag-inv-card .group-tools { margin: 0 16px 4px; }
+.bag-item.used-up .title { color: var(--muted); }
+.gobag-form-card form > .hint { margin: 8px 0 0; }
+#gobag-inv-hint { margin: 10px 16px 0; }
 .gobag-section[open]:not(.is-closing) > .supplies { margin-top: 4px; }
 /* "All packed" reads in green; the liters beside it keep the usual color. */
 .gobag-section .all-packed, .gobag-bag-status .all-packed { color: var(--accent); }
-.gear-list li { align-items: flex-start; padding: 10px 0; }
+.gear-list li { padding: 10px 0; }
 .gear-body { min-width: 0; }
 .gear-meta {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
   margin-top: 5px; font-size: .78rem; color: var(--muted);
 }
-.gear .grab-check { margin-top: 2px; }
-.gear.packed .supply-name { text-decoration: line-through; color: var(--muted); }
 
 .gobag-bags-intro { margin: 10px 0 12px; display: block; }
 .gobag-bags > .gobag-fold .more { color: var(--muted); }
@@ -1119,6 +1124,10 @@ body.low-power *, body.low-power *::before, body.low-power *::after { animation:
 .ahead-text span { color: var(--muted); }
 .ahead-row .mini-bar { height: 6px; }
 .review-closing { text-align: center; color: var(--muted); max-width: 52ch; margin: 18px auto 8px; font-size: .92rem; }
+/* The last card: an invitation to tip on Ko-fi */
+.review-tip { text-align: center; margin-top: 18px; }
+.review-tip h2 { margin: 0 0 6px; }
+.review-tip p { margin: 0 auto 14px; max-width: 52ch; }
 
 /* Confetti, once, when the yearly card is opened */
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
@@ -1156,6 +1165,37 @@ body.low-power *, body.low-power *::before, body.low-power *::after { animation:
 .ref-table th { text-align: left; font-size: .75rem; font-weight: 600; color: var(--muted); padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border); }
 .ref-table td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border); }
 .ref-note { margin: 14px 0 0; max-width: 62ch; }
+
+/* ---------- Pantry Recipes ---------- */
+
+/* The link at the bottom of Food and Quick Reference: one settings-style row */
+.recipes-link { margin: 14px 0 0; }
+.recipes-link small { display: block; color: var(--muted); font-size: .82rem; margin-top: 1px; }
+.recipes-intro .settings-text { margin: 0; }
+.recipe-section + .recipe-section { margin-top: 18px; }
+/* Each tier's heading opens and closes its recipes (animated by app/motion.js) */
+.recipe-section > summary {
+  display: flex; align-items: center; gap: 10px;
+  margin: 14px 0 8px; cursor: pointer; list-style: none;
+}
+.recipe-section > summary::-webkit-details-marker { display: none; }
+.recipe-section > summary::after {
+  content: ''; width: 8px; height: 8px; margin: 0 9px 0 4px; flex-shrink: 0;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg); transition: transform calc(var(--motion-ms) * 1ms) var(--motion-ease-close);
+}
+.recipe-section[open]:not(.is-closing) > summary::after { transform: translateY(3px) rotate(-135deg); }
+.recipe-section > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.recipe-section h3 { margin: 0; font-size: 1rem; }
+.recipe-count { margin-left: auto; color: var(--muted); font-size: .82rem; }
+.recipe-tools { margin: -4px 0 6px; }
+.recipe-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.recipe-meta { color: var(--muted); font-size: .82rem; }
+.recipe-body h4 { margin: 4px 0 4px; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.recipe-body h4 + ul, .recipe-body h4 + ol { margin: 0 0 10px; padding-left: 20px; font-size: .92rem; }
+.recipe-body li { margin-bottom: 4px; max-width: 62ch; }
+.recipe-body li::marker { color: var(--accent); }
+.recipe-tip { margin: 6px 0 0; font-size: .88rem; max-width: 62ch; }
 
 /* On the printed summary: cards in two columns */
 .pd-ref-cards { columns: 2 260px; column-gap: 24px; }
@@ -1717,6 +1757,7 @@ div.grab-body { cursor: default; }
 .fund .invest-private { margin-bottom: 8px; }
 .invest-ranges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .settings-subhead { margin: 16px 0 6px; font-size: 1rem; }
+.card > .settings-subhead:first-child { margin-top: 0; }
 #settings-invest-goal { margin-top: 12px; }
 @media (max-width: 560px) { .invest-ranges { grid-template-columns: 1fr; } }
 
@@ -1808,3 +1849,34 @@ dialog.is-closing { pointer-events: none; }
 .install-about h3 { margin: 0 0 6px; font-size: 1rem; }
 #install-dialog-steps .hint, #install-about-steps .hint { margin: 0 0 12px; }
 .install-nowrap { white-space: nowrap; }
+
+/* ---------- Quick Tour (app/tour.js) ----------
+   A card beside a spotlight. The spotlight's huge shadow dims everything
+   around it; it sits above the side menu but under the Terminal theme's
+   scan lines. The card is a <dialog>, placed by the script. */
+.tour-offer-dialog { width: min(420px, calc(100vw - 32px)); }
+.tour-offer-dialog .settings-text { margin: 0 0 12px; }
+.tour-offer-actions, .tour-actions { justify-content: flex-end; flex-wrap: wrap; }
+.tour-spot {
+  --tour-dim: rgb(0 0 0 / .55);
+  position: fixed; z-index: 40; pointer-events: none;
+  border-radius: calc(var(--radius) + 4px);
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 200vmax var(--tour-dim);
+}
+.tour-spot.no-target { box-shadow: 0 0 0 200vmax var(--tour-dim); }
+:where(html[data-theme="night"]) .tour-spot { --tour-dim: rgb(0 0 0 / .75); }
+:where(html[data-theme="aero"]) .tour-spot { --tour-dim: rgb(5 35 65 / .5); }
+:where(html[data-theme="pastel"]) .tour-spot { --tour-dim: rgb(60 40 110 / .45); }
+/* The menu's own dimming would double up with the spotlight's. */
+body.touring .scrim { opacity: 0; }
+.tour-dialog {
+  position: fixed; inset: auto; margin: 0;
+  width: min(380px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto;
+}
+.tour-dialog::backdrop { background: transparent; }
+.tour-dialog h2 { margin-bottom: 6px; }
+.tour-dialog h2:focus { outline: none; }
+.tour-dialog .settings-text { margin: 0; }
+.tour-actions { align-items: center; margin-top: 16px; }
+.tour-actions #tour-skip { margin-right: auto; }
+.tour-actions #tour-next { min-width: 92px; }
